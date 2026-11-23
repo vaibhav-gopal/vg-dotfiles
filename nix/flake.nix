@@ -9,9 +9,13 @@
     nixos-src.url = "path:./nixos";
     darwin-src.url = "path:./nix-darwin";
     wsl-src.url = "path:./nixos-wsl";
+    # Clan (clan.lol), the machines it manages (./clan), at its 26.05 release. It keeps its own nixpkgs:
+    # Clan's guide says not to make it follow a stable one; its machines build with this flake's
+    # `nixpkgs` (the input of that name in the flake Clan is given).
+    clan-core.url = "https://git.clan.lol/clan/clan-core/archive/26.05.tar.gz";
   };
 
-  outputs = { self, nixpkgs, nixos-src, darwin-src, wsl-src, ... }: 
+  outputs = { self, nixpkgs, nixos-src, darwin-src, wsl-src, clan-core, ... }:
     let
       # attribute set of all configurations
       configurations = {
@@ -77,6 +81,14 @@
         inherit configurations;
         rootSelf = self;
       };
+
+      # the clan: the machines Clan manages (nix/clan), each built from its sub-flake's modules
+      clan = import ./clan {
+        inherit self clan-core nixos-src wsl-src baseArgs;
+        inherit (nixpkgs) lib;
+      };
+
+      clanCli = system: { clan-cli = clan-core.packages.${system}.clan-cli; };
     in {
       # EXPORTS: `configurations` and `estate` are read by others (Tend's estate, vg-paradigms' layers
       # above), so their shape is a contract: renaming or removing a field, or changing what one means,
@@ -92,9 +104,17 @@
       # Export (exports.version): host = { username, system, hostname, version, homedirectory, nixType }
       inherit configurations;
 
-      # make all nixos configurations
-      nixosConfigurations = (nixos-src.outputs.mkNixos baseArgs) // (wsl-src.outputs.mkNixos baseArgs);
+      # make all nixos configurations: a host in the clan is Clan's (its sub-flake's modules and Clan's),
+      # the rest are still their sub-flake's own nixosSystem
+      nixosConfigurations = (nixos-src.outputs.mkNixos baseArgs) // (wsl-src.outputs.mkNixos baseArgs)
+        // clan.config.nixosConfigurations;
       darwinConfigurations = (darwin-src.outputs.mkNixos baseArgs);
+
+      # what the clan CLI reads (`nix run ./nix#clan-cli -- machines list`, from nix/)
+      inherit (clan.config) clanInternals;
+      clan = clan.config;
+      packages.x86_64-linux = clanCli "x86_64-linux";
+      packages.aarch64-darwin = clanCli "aarch64-darwin";
 
       # the NixOS VM tests (nix/nixos/tests): `nix build -L ./nix#checks.x86_64-linux.<name>`
       checks = nixos-src.outputs.mkChecks baseArgs;

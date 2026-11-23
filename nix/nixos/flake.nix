@@ -29,9 +29,12 @@
         # the base `pkgs` argument is special, it is automatically created / configured and passed in (DO NOT modify, outside of sub modules, many other non-user made modules use this configuration option!)
         # Need to set any other nixpkgs channel / input other than the main one (used to create system config) explicitly here (options DO NOT get passed into submodules)
         pkgs-unstable = import nixpkgs-unstable commonPkgsConfig;
-      in
+
         # pass in: flake inputs // current system configuration // extra nixpkgs channels
-        inputs // conf // { inherit pkgs-unstable; }
+        args = inputs // conf // { inherit pkgs-unstable; };
+      in
+        # hostArgs: the same set again, for what hands it on (home-manager's extraSpecialArgs, nix/modules/home.nix)
+        args // { hostArgs = args; }
     );
 
     # every NixOS host is these modules and then its own folder; the VM tests' machines are these too
@@ -64,6 +67,17 @@
         };
       in
         nixpkgs.lib.mapAttrs genHost nixosConfigs
+    );
+
+    # a host as a Clan machine (nix/clan): the same modules, with its args as module args, since Clan
+    # gives every machine one set of specialArgs (none of these modules reads its args inside `imports`).
+    # `self` and `system` stay out: no module reads them, and Clan or nixpkgs may set their own.
+    mkClanMachine = { rootSelf, configurations, ... }: name: (
+      let conf = configurations.${name}; in {
+        imports = baseModules rootSelf ++ [ ./${name} ];
+        _module.args = removeAttrs (specialArgsFor conf) [ "self" "system" ];
+        nixpkgs.hostPlatform = conf.system;
+      }
     );
 
     # the NixOS VM tests (./tests), for the master flake's `checks`
