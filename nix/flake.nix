@@ -110,7 +110,8 @@
         // clan.config.nixosConfigurations;
       darwinConfigurations = (darwin-src.outputs.mkNixos baseArgs);
 
-      # what the clan CLI reads (`nix run ./nix#clan-cli -- machines list`, from nix/)
+      # what the clan CLI reads, through the root flake's re-export (it evaluates the flake at the git
+      # root): `nix run .#clan-cli -- machines list` from the repo root (docs/clan.md)
       inherit (clan.config) clanInternals;
       clan = clan.config;
       packages.x86_64-linux = clanCli "x86_64-linux";

@@ -1,5 +1,6 @@
 # root flake: `dot` (nix/dot), the dev shell for working on this repo (dot, and shellcheck for the
-# scripts), and the flake templates new projects start from. A fresh machine starts here:
+# scripts), the flake templates new projects start from, and the machine flake's (nix/) outputs the
+# clan CLI reads. A fresh machine starts here:
 # `nix run github:vaibhav-gopal/vg-dotfiles#dot -- bootstrap <host>`.
 # tend: vg-dotfiles/Composition
 {
@@ -7,9 +8,14 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
     flake-utils.url = "github:numtide/flake-utils";
+    # the machine flake, nix/: the source of truth for every machine. A relative path input, so it's
+    # read from this same checkout (or the same fetched tree) and may reach above nix/ (home/) as it
+    # does on its own. Nothing here follows: its inputs keep nix/flake.lock's pins, which this lock
+    # copies; `dot update` relocks both, and nix/scripts/tests/locks.test.sh checks they agree.
+    machines.url = "path:./nix";
   };
 
-  outputs = { self, nixpkgs, flake-utils, ... }: (flake-utils.lib.eachDefaultSystem (system:
+  outputs = { self, nixpkgs, flake-utils, machines, ... }: (flake-utils.lib.eachDefaultSystem (system:
     let
         pkgs = import nixpkgs { inherit system; };
         dot = profile: pkgs.callPackage ./nix/dot/package.nix { inherit profile; };
@@ -18,7 +24,9 @@
             dot = dot "admin"; # the checkout is found from where it runs (or ~/vg-dotfiles)
             dot-standard = dot "standard";
             default = self.packages.${system}.dot;
-        };
+        }
+        # the machine flake's packages (clan-cli: `nix run .#clan-cli -- machines list`)
+        // (machines.packages.${system} or { });
 
         devShells.default = pkgs.mkShellNoCC {
             packages = [
@@ -28,6 +36,16 @@
         };
     }
   )) // {
+    # The machine flake's outputs, as they are, so the clan CLI works from the repo root. It
+    # evaluates the flake at the git root (it prefetches the flake and reads `path:<store path>`,
+    # losing `?dir=nix`), so `clan machines list` run anywhere in the checkout reads these; nix/
+    # stays where they're made, and `./nix#…` keeps working for everything else (thalam reads
+    # nix#estate). Clan's vars and sops folders are at the repo root for the same reason
+    # (nix/clan/default.nix: `directory`). docs/clan.md says how to run it.
+    inherit (machines)
+      clanInternals clan nixosConfigurations darwinConfigurations
+      configurations estate exports;
+
     # starters for new projects: `nix flake init -t ~/vg-dotfiles#<name>` in an empty git repo
     # (dev-utils/nix-templates; nix/scripts/tests/templates.test.sh checks each one starts a project that passes)
     # tend: vg-dotfiles/Dev utils

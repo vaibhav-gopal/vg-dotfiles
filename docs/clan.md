@@ -9,10 +9,37 @@ Clan services on it. Remote builders, then buildbot-nix for builds, tests and CI
 | Where | What |
 | --- | --- |
 | `nix/flake.nix` | the `clan-core` input; `nixosConfigurations` is the sub-flakes' own with Clan's merged over them, so `estate`, `dot` and `check-hosts.sh` see one set; `clan`, `clanInternals` and `packages.<system>.clan-cli` for the CLI |
+| `flake.nix` (root) | takes `nix/` as its `machines` input and re-exports `clanInternals`, `clan`, `nixosConfigurations`, `darwinConfigurations`, `configurations`, `estate`, `exports` and `packages.<system>.clan-cli`, unchanged: the clan CLI reads the flake at the git root |
 | `nix/clan/default.nix` | the clan: its machines, how Clan reaches them (`deploy.targetHost`), and the inventory (which machine runs which Clan service, with what settings) |
 | `nix/clan/estate.nix` | the `estate` entries for what Clan services turn on (the services themselves know nothing of `estate`) |
 | `nix/clan/services/<name>` | this repo's Clan services, laid out as clan-community's (`default.nix`, `README.md`): `builders` and `tailscale` |
-| `nix/vars`, `nix/sops` | the machines' vars, written by `clan vars generate` (secrets encrypted, public values plain); commit them |
+| `vars/`, `sops/` (root) | the machines' vars, written by `clan vars generate` (secrets encrypted, public values plain); commit them |
+
+### Why a root flake, and two locks
+
+The clan CLI doesn't evaluate `./nix` as a flake in a subfolder: it prefetches the flake it's given
+(found from `.git` when there's no `--flake`) and evaluates `path:<store path>`, which drops `?dir=nix`.
+So `clan machines list` read the root flake and found no `clanInternals`, from `nix/` too. The
+root flake takes `nix/` as a relative path input (`machines.url = "path:./nix"`: read from the same
+checkout, and able to reach `home/` above it as `nix/` does) and re-exports its outputs as they are.
+`nix/` stays the source of truth, and every `./nix#…` path (thalam's `nix#estate`, `dot`, the
+scripts) works as before.
+
+That makes two locks: `nix/flake.lock`, the machines' pins, and `flake.lock`, which pins the root's
+own `nixpkgs` and `flake-utils` and carries a copy of every pin under `machines`, made from
+`nix/flake.lock` when `machines` is (re)locked. They must agree, or `clan machines update` would build
+other inputs than `nixos-rebuild --flake ./nix#<host>`:
+
+- `dot update` updates `nix/flake.lock`, then `nix flake update nixpkgs flake-utils machines` at the
+  root, which copies the new pins.
+- `nix/scripts/tests/locks.test.sh` (in `check.sh`) fails when a pin under `machines` differs from
+  `nix/flake.lock`'s.
+
+After changing `nix/flake.nix`'s inputs by hand: `nix flake lock --flake ./nix`, then
+`nix flake update machines` at the root.
+
+Since the CLI writes vars beside the flake it's given (the root), the clan's `directory` is the
+repo root too (`nix/clan/default.nix`), so machines read their vars from the same `vars/` and `sops/`.
 
 A clan machine is built from the same modules as before: its sub-flake's `mkClanMachine` gives Clan
 the module list its `nixosSystem` uses, plus `./<host>`. Clan gives every machine one set of
@@ -33,15 +60,19 @@ Every other host stays on its sub-flake's `nixosSystem` or `darwinSystem` until 
 
 ## Running the CLI
 
-From the flake's folder, so Clan finds it and its vars:
+From the repo root (anywhere in the checkout works: with no `--flake`, Clan uses the git root):
 
 ```sh
-cd ~/vg-dotfiles/nix
+cd ~/vg-dotfiles
 nix run .#clan-cli -- machines list
+alias clan='nix run ~/vg-dotfiles#clan-cli --'   # what `clan` below means
 ```
 
-(`clan` below is `nix run .#clan-cli --`.) Clan reaches each machine as `root@<host>`, its tailnet
-name: the tailnet's SSH policy must let you in as root there (Tailscale SSH).
+`--flake ~/vg-dotfiles` (or `--flake .` at the root) says it explicitly; never `--flake ./nix` or
+`?dir=nix`, which the CLI reads as the root anyway. Clan reaches each machine as `root@<host>`, its
+tailnet name: the tailnet's SSH policy must let you in as root there (Tailscale SSH).
+
+Nix only sees files git tracks: `git add` a new file (a service, a var) before running the CLI.
 
 The first time on a machine you run Clan from, make your admin key for the vars, as Clan's getting
 started guide says (`clan vars keygen` in recent releases); it lives in `~/.config/sops/age/` and
@@ -50,7 +81,7 @@ never goes in the repo.
 ## Updating vgwsl2
 
 ```sh
-cd ~/vg-dotfiles/nix
+cd ~/vg-dotfiles
 clan machines update vgwsl2
 ```
 
@@ -67,7 +98,7 @@ system.
    sub-flake (by `nixType`); the inventory entry, `root@<host>`, comes with it.
 3. Put it in the instances it should run (`nix/clan/default.nix`, `inventory.instances`).
 4. `bash nix/scripts/check.sh`, then `clan vars generate <host>` (answer its prompts) and commit
-   `nix/vars` and `nix/sops`.
+   `vars/` and `sops/`.
 5. Bare metal: `clan machines install <host> --target-host root@<ip>` for a new install, or
    `clan machines update <host>` for one already running this config.
 

@@ -1,8 +1,9 @@
 # The clan (clan.lol): the machines Clan manages and deploys, and which Clan services each runs (the
 # inventory). Machines move in one at a time: a host here is built from its sub-flake's modules
 # (mkClanMachine) plus Clan's, and every other host stays on its sub-flake's nixosSystem/darwinSystem;
-# the master flake merges both into one nixosConfigurations. Vars (keys, prompts) live in nix/vars and
-# nix/sops, made by `clan vars generate`. docs/clan.md says how to add a machine and deploy one.
+# the master flake merges both into one nixosConfigurations. Vars (keys, prompts) live in vars/ and
+# sops/ at the repo root, made by `clan vars generate`. docs/clan.md says how to add a machine and
+# deploy one.
 # tend: vg-dotfiles/Composition
 { self, clan-core, lib, nixos-src, wsl-src, baseArgs }:
 let
@@ -23,6 +24,11 @@ let
 in
 clan-core.lib.clan {
   inherit self;
+  # The clan's folder, where machines read their vars (vars/, sops/): the repo root, not nix/. The
+  # clan CLI only works against the root flake (it re-exports this clan; flake.nix says why) and
+  # writes vars beside the flake it's given, so both sides agree only at the root. A path, so it's
+  # the root of the same source tree whether nix/ is evaluated as `./nix` or through the root flake.
+  directory = ../..;
   meta.name = "vg";
   # one set for every machine: a host's own args come in as module args (mkClanMachine)
   specialArgs = { };
