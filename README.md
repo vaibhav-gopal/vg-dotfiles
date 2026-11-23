@@ -126,6 +126,14 @@ it. Their shape is a contract versioned by `nix#exports.version`: renaming or re
 changing what one means, bumps it (adding one doesn't), and `nix/scripts/tests/exports.test.sh`
 fails until it does (it runs in `nix/scripts/check.sh`).
 
+## Clan
+
+Machines are moving under [Clan](https://clan.lol), one at a time: `vgwsl2` and `vgnixmini` are in
+(`nix/clan`), the rest still build from their sub-flakes. Clan deploys them
+(`cd nix && nix run .#clan-cli -- machines update vgwsl2`), keeps their vars, and runs this repo's
+Clan services (`nix/clan/services`: remote `builders`, `tailscale`). [docs/clan.md](docs/clan.md)
+has the layout, adding a machine, the vars you must provide, and what's left.
+
 ## Day to day: `dot`
 
 `dot` (in every user's home, and in `nix develop` here) works on this machine: `.env`'s host, else the
