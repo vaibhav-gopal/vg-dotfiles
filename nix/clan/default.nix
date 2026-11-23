@@ -34,11 +34,29 @@ clan-core.lib.clan {
     ];
   }) machines;
 
+  # this repo's Clan services (nix/clan/services/<name>, laid out as clan-community's)
+  modules = {
+    "@vg/builders" = import ./services/builders;
+  };
+
   inventory = {
     machines = lib.mapAttrs (name: entry: entry // {
       deploy.targetHost = "root@${name}";
     }) machines;
 
-    instances = { };
+    instances =
+      # Remote builds on vgkraken for every other machine. Waits on vgkraken joining the clan: an
+      # instance can't name a machine outside it, so this turns on when vgkraken is added above.
+      # Its maxJobs and speedFactor are set from the machine then, and its publicHostKey from
+      # `base64 -w0 /etc/ssh/ssh_host_ed25519_key.pub` on it.
+      lib.optionalAttrs (machines ? vgkraken) {
+        builders = {
+          module = { name = "@vg/builders"; input = "self"; };
+          roles.builder.machines.vgkraken.settings = {
+            supportedFeatures = [ "kvm" "nixos-test" "big-parallel" ];
+          };
+          roles.client.tags = [ "all" ];
+        };
+      };
   };
 }
