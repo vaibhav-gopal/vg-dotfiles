@@ -37,6 +37,7 @@ clan-core.lib.clan {
   # this repo's Clan services (nix/clan/services/<name>, laid out as clan-community's)
   modules = {
     "@vg/builders" = import ./services/builders;
+    "@vg/tailscale" = import ./services/tailscale;
   };
 
   inventory = {
@@ -44,7 +45,21 @@ clan-core.lib.clan {
       deploy.targetHost = "root@${name}";
     }) machines;
 
-    instances =
+    instances = {
+      # The tailnet, joined with an auth key (a vars prompt). Only machines with no tailscale yet:
+      # vgwsl2 and the vgsquid servers join through modules.tailscale (an interactive first
+      # `tailscale up`), which sets the same services.tailscale; each moves here (and drops
+      # modules.tailscale) once it's given a key. Tailscale SSH and the trusted interface match
+      # modules.tailscale's defaults.
+      tailscale = {
+        module = { name = "@vg/tailscale"; input = "self"; };
+        roles.default.machines.vgnixmini = { };
+        roles.default.settings = { ssh = true; trustInterface = true; };
+        # a machine's local services on the tailnet, e.g.:
+        # roles.serve.machines.vgnixmini.settings.routes = [ { port = 8080; } ];
+      };
+    }
+    //
       # Remote builds on vgkraken for every other machine. Waits on vgkraken joining the clan: an
       # instance can't name a machine outside it, so this turns on when vgkraken is added above.
       # Its maxJobs and speedFactor are set from the machine then, and its publicHostKey from
@@ -52,9 +67,8 @@ clan-core.lib.clan {
       lib.optionalAttrs (machines ? vgkraken) {
         builders = {
           module = { name = "@vg/builders"; input = "self"; };
-          roles.builder.machines.vgkraken.settings = {
-            supportedFeatures = [ "kvm" "nixos-test" "big-parallel" ];
-          };
+          # the service's defaults until then: kvm, nixos-test and big-parallel, one job
+          roles.builder.machines.vgkraken.settings = { };
           roles.client.tags = [ "all" ];
         };
       };
