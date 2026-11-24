@@ -29,7 +29,7 @@ got="$(nix --extra-experimental-features "nix-command flakes" eval --json --no-w
     control = missing o.master [ "noSuchOption" ];
     # what nix/clan/services/buildbot-nix/default.nix sets, by name
     missing = missing o.master [ "enable" "domain" "useHTTPS" "admins" "authBackend" "buildSystems"
-                                 "evalWorkerCount" "evalMaxMemorySize" "workersFile" "github" ]
+                                 "evalWorkerCount" "evalMaxMemorySize" "workersFile" "github" "webhookBaseUrl" ]
       ++ map (n: "github." + n) (missing o.master.github
            [ "appId" "appSecretKeyFile" "webhookSecretFile" "oauthId" "oauthSecretFile" "topic" "repoAllowlist" ])
       ++ map (n: "worker." + n) (missing o.worker [ "enable" "workers" "workerPasswordFile" "masterUrl" ]);

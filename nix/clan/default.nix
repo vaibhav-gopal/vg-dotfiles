@@ -26,6 +26,9 @@ let
   # name on the tailnet is `<host>.<tailnetDomain>`. Read only by what needs a full name (the
   # buildbot master's URL); set it before vgkraken joins.
   tailnetDomain = throw "nix/clan/default.nix: set tailnetDomain to the tailnet's MagicDNS suffix (the admin console's DNS page, e.g. tail1234.ts.net)";
+
+  # the buildbot master's reach: the web UI on the tailnet, GitHub's webhook path alone through Funnel
+  buildbotReach = import ./buildbot-reach.nix;
 in
 clan-core.lib.clan {
   inherit self;
@@ -68,10 +71,11 @@ clan-core.lib.clan {
         module = { name = "@vg/tailscale"; input = "self"; };
         roles.default.machines.vgnixmini = { };
         roles.default.settings = { ssh = true; trustInterface = true; };
-        # a machine's local services on the tailnet over HTTPS: vgkraken's buildbot web UI (its nginx,
-        # port 80) at https://vgkraken.<tailnetDomain>, once vgkraken is in the clan
+        # a machine's local services on the tailnet over HTTPS, and single paths public through
+        # Funnel: vgkraken's buildbot web UI (its nginx, port 80) at https://vgkraken.<tailnetDomain>,
+        # and only GitHub's webhook path public (buildbot-reach.nix), once vgkraken is in the clan
         roles.serve.machines = lib.optionalAttrs (machines ? vgkraken) {
-          vgkraken.settings.routes = [ { port = 80; } ];
+          vgkraken.settings = { inherit (buildbotReach) routes funnel; };
         };
       };
     }
@@ -97,6 +101,8 @@ clan-core.lib.clan {
           roles.master.machines.vgkraken.settings = {
             domain = "vgkraken.${tailnetDomain}";
             admins = [ "vaibhav-gopal" ];
+            # GitHub's webhooks come in through Funnel, on its own port (buildbot-reach.nix)
+            webhookBaseUrl = "https://vgkraken.${tailnetDomain}:${toString buildbotReach.hookPort}/";
           };
           roles.worker.machines.vgkraken.settings.cores =
             throw "nix/clan/default.nix: set the buildbot worker's cores from `nproc` on vgkraken";

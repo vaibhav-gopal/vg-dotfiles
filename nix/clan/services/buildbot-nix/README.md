@@ -25,6 +25,7 @@ Master:
 | setting | default | what |
 | --- | --- | --- |
 | `domain` | none | the name it's reached at: the nginx virtual host, and the base of the webhook (`https://<domain>/change_hook/github`) and OAuth callback URLs |
+| `webhookBaseUrl` | upstream's (the master's URL) | where GitHub's webhooks reach it, with a trailing slash (`<webhookBaseUrl>change_hook/github`): a public Funnel port when the master itself is tailnet-only |
 | `useHTTPS` | `true` | whether `domain` is reached over HTTPS (it is behind tailscale serve) |
 | `admins` | `[ ]` | GitHub users who may administer buildbot |
 | `topic` | `"build-with-buildbot"` | build every repo the app is installed on that has this topic; `null`: no topic filter |
@@ -69,12 +70,16 @@ inventory.instances.buildbot = {
   module = { name = "@vg/buildbot-nix"; input = "self"; };
   roles.master.machines.big-box.settings = {
     domain = "big-box.example-tailnet.ts.net";
+    webhookBaseUrl = "https://big-box.example-tailnet.ts.net:8443/";
     admins = [ "your-github-name" ];
   };
   roles.worker.machines.big-box.settings.cores = 16;
 };
-# the web UI and the OAuth login on the tailnet, over HTTPS
-inventory.instances.tailscale.roles.serve.machines.big-box.settings.routes = [ { port = 80; } ];
+# the web UI and the OAuth login on the tailnet, over HTTPS; only the webhook path public, on 8443
+inventory.instances.tailscale.roles.serve.machines.big-box.settings = {
+  routes = [ { port = 80; } ];
+  funnel = [ { port = 80; path = "/change_hook/github"; httpsPort = 8443; } ];
+};
 ```
 
 ## Notes
@@ -83,6 +88,7 @@ inventory.instances.tailscale.roles.serve.machines.big-box.settings.routes = [ {
   imports. The `services.buildbot-nix.*` option names it sets are upstream's at that pin: they're
   checked by evaluating the master (docs/clan.md gives the commands), on every bump of the pin too.
 - GitHub must reach the webhook (`/change_hook/github`) to start builds on pushes and PRs: tailscale
-  serve is tailnet-only, so that path needs Tailscale Funnel or a public proxy (docs/clan.md).
+  serve is tailnet-only, so that path alone is made public with the tailscale service's `funnel`
+  routes, on a port of its own, and `webhookBaseUrl` points there (docs/clan.md; the example below).
 - What the workers build stays in their machines' stores: no binary cache is set up here
   (upstream can push to one; see its README).

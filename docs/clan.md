@@ -168,8 +168,9 @@ and the worker's `cores` (`nproc` on vgkraken).
 
 Upstream's nginx serves the web UI as plain HTTP on vgkraken's port 80. The tailscale instance's
 `serve` role puts it on the tailnet over HTTPS (`roles.serve.machines.vgkraken`, route port 80), at
-`https://vgkraken.<tailnetDomain>`: the master's `domain`, and the base of every URL below. Tailscale
-serve needs HTTPS certificates on in the tailnet (admin console, DNS). The login is GitHub OAuth
+`https://vgkraken.<tailnetDomain>`: the master's `domain`, and the base of every URL below but the
+webhook's, the one path that's public (below). Tailscale serve needs HTTPS certificates on in the
+tailnet (admin console, DNS). The login is GitHub OAuth
 through the app; `admins` (`vaibhav-gopal`) may reload projects and cancel or restart builds.
 
 ### The GitHub App (yours to set up)
@@ -179,7 +180,8 @@ GitHub App, under your account or an organisation that owns the repos):
 
 1. **Name and homepage**: any name; homepage `https://vgkraken.<tailnetDomain>`.
 2. **Callback URL** (the OAuth login): `https://vgkraken.<tailnetDomain>/auth/login`.
-3. **Webhook**: active, URL `https://vgkraken.<tailnetDomain>/change_hook/github`, content type
+3. **Webhook**: active, URL `https://vgkraken.<tailnetDomain>:8443/change_hook/github` (the one
+   public path, through Funnel: below), content type
    `application/json`, and a secret you make (`openssl rand -hex 32`): it's the `webhookSecret`
    prompt.
 4. **Repository permissions**: Contents read-only (to fetch the flake), Metadata read-only, Commit
@@ -203,15 +205,59 @@ public (written to `vars/` plain, read when vgkraken evaluates, so generate them
 `check.sh` evaluates vgkraken), the key and both secrets are encrypted. The workers' password and
 `workers.json` are made with them, no prompt.
 
-### GitHub must reach the webhook
+### The webhook: one public path, through Funnel
 
-GitHub starts builds by calling the webhook, and tailscale serve is tailnet-only, so as set up here
-pushes and PRs start nothing (the web UI still works, and a project can be rebuilt from it). Making
-`/change_hook/github` public is your choice; the narrowest is Tailscale Funnel on that path alone,
-`tailscale funnel --bg --set-path=/change_hook/github http://127.0.0.1:80/change_hook/github` on
-vgkraken (the tailnet policy must allow Funnel for it), and every call it lets through is checked
-against the webhook secret. The tailscale service has no Funnel setting yet: once you choose it, it
-belongs there (a `funnel` flag on a serve route), not in a hand-run command.
+GitHub starts builds by calling the webhook, from the internet, so that one path is public and
+nothing else on the master is (your decision of 2026-11-23). The tailscale instance's serve role on
+vgkraken has, besides the tailnet route, a `funnel` route (`nix/clan/buildbot-reach.nix`):
+
+| What | Where | Who reaches it |
+| --- | --- | --- |
+| the web UI, OAuth login, everything | `https://vgkraken.<tailnetDomain>/` (port 443, `tailscale serve`) | the tailnet only |
+| GitHub's webhook | `https://vgkraken.<tailnetDomain>:8443/change_hook/github` (`tailscale funnel`) | the internet |
+
+Funnel opens a whole HTTPS port, not a path: everything served on a funneled port is public. So the
+hook has a port of its own, 8443 (Funnel offers 443, 8443 and 10000), where only
+`/change_hook/github` is mounted, proxied to nginx at the same path; port 443, the web UI, is never
+funneled. The tailscale service refuses a funnel route on a port a serve route uses, or on `/`, and
+`nix/scripts/tests/funnel.test.sh` (in `check.sh`) checks the boot script vgkraken would get funnels
+exactly that path on that port. The master's `webhookBaseUrl` is
+`https://vgkraken.<tailnetDomain>:8443/`, so buildbot builds the same hook URL. Every call through is
+checked against the webhook secret.
+
+**The webhook URL to give the GitHub App** (step 3 above):
+`https://vgkraken.<tailnetDomain>:8443/change_hook/github`.
+
+**Funnel must be allowed in the tailnet policy**, or `tailscale funnel` fails and the
+`tailscale-serve` unit with it. In the admin console, Access controls, the policy file needs a
+`funnel` node attribute that covers vgkraken, e.g. for the machines you own:
+
+```json
+"nodeAttrs": [
+  { "target": ["autogroup:member"], "attr": ["funnel"] }
+]
+```
+
+Narrower: give vgkraken a tag (`"tagOwners": { "tag:ci": ["autogroup:admin"] }`, then the tag on
+the machine in the console's Machines page) and target `["tag:ci"]` instead. Funnel also needs
+MagicDNS and HTTPS certificates on (DNS page), which `tailscale serve` already does.
+
+**Checking it from outside the tailnet**, on a device not on it (a phone on mobile data with
+Tailscale off, or any machine outside the tailnet), once vgkraken runs it:
+
+```sh
+host=vgkraken.<tailnetDomain>
+# the hook answers (buildbot's change hook: an HTTP status, 4xx without a signed GitHub payload)
+curl -sS -o /dev/null -w '%{http_code}\n' -X POST "https://$host:8443/change_hook/github"
+# nothing else on the public port: 404 from Funnel, never buildbot's UI
+curl -sS -o /dev/null -w '%{http_code}\n' "https://$host:8443/"
+# the web UI's port isn't public: no connection (curl fails, timing out at 10s)
+curl -sS -m 10 -o /dev/null -w '%{http_code}\n' "https://$host/"
+```
+
+On vgkraken, `tailscale funnel status` lists the one funneled path (on 8443) and the tailnet-only
+route on 443. GitHub's side: the app's Advanced tab, Recent Deliveries, shows each call and its
+response, and can redeliver one.
 
 ### What pushes and PRs show
 
@@ -253,8 +299,8 @@ Once vgkraken is in the clan and its vars are generated, its whole master evalua
   CI). Set its `maxJobs`, `speedFactor` and `publicHostKey` then
   (`nix/clan/services/builders/README.md`), `tailnetDomain` and the worker's `cores`, and set up the
   GitHub App first (CI with buildbot-nix).
-- **The webhook's reach**: Funnel on `/change_hook/github`, or a public proxy, for pushes and PRs to
-  start builds (above); the user's choice.
+- **Funnel in the tailnet policy**: the `funnel` node attribute for vgkraken (above), before it
+  joins, or its `tailscale-serve` unit fails.
 - **vgnixmini**: its hardware config (above), then `clan machines install`.
 - **vgsquid-azul, -onyx, -jade**: move in; each also moves from `modules.tailscale` to the `tailscale`
   service once it's given an auth key (both set `services.tailscale`, so never both).

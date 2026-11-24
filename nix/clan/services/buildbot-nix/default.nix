@@ -47,6 +47,12 @@ in
           default = true;
           description = "Whether `domain` is reached over HTTPS (behind tailscale serve or a TLS proxy); buildbot builds its URLs with it";
         };
+        webhookBaseUrl = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default = null;
+          example = "https://vgkraken.example-tailnet.ts.net:8443/";
+          description = "Where GitHub's webhooks reach the master, with a trailing slash (the hook is <webhookBaseUrl>change_hook/github), when that isn't `domain`: a public Funnel port; null: upstream's default, the master's own URL";
+        };
         admins = lib.mkOption {
           type = lib.types.listOf lib.types.str;
           default = [ ];
@@ -162,6 +168,8 @@ in
             };
           } // lib.optionalAttrs (settings.evalWorkerCount != null) {
             inherit (settings) evalWorkerCount;
+          } // lib.optionalAttrs (settings.webhookBaseUrl != null) {
+            inherit (settings) webhookBaseUrl;
           };
 
           # workers on other machines reach the master's port over the tailnet, nowhere else
