@@ -193,9 +193,10 @@ GitHub App, under your account or an organisation that owns the repos):
 6. Create it, then on its General page: note the **App ID** (`appId`) and **Client ID**
    (`oauthId`), **Generate a new client secret** (`oauthSecret`), and **Generate a private key**,
    which downloads a `.pem` (`appSecretKey`).
-7. **Install App** on the repos to build (all, or the ones you pick), and give each the topic
-   `build-with-buildbot` (the repo's About > Topics): the master builds a repo the app is on only
-   when it has the topic (`topic`, or `repoAllowlist` instead, in the instance's master settings).
+7. **Install App** on the repos to build (only those), list each in `ciRepos` in
+   `nix/clan/default.nix` (the master's `repoAllowlist`), and give each the topic
+   `build-with-buildbot` (the repo's About > Topics). Read "Who can run code on vgkraken" below
+   before listing a public repo.
 
 These steps and permissions are upstream's (`docs/GITHUB.md` in buildbot-nix at the pinned
 revision, 12bdcf4; `nix flake metadata ./nix` shows it): compare them again after a bump.
@@ -265,6 +266,41 @@ On vgkraken, `tailscale funnel status` lists the one funneled path (on 8443) and
 route on 443. GitHub's side: each repo's Settings > Webhooks, the hook buildbot-nix made, Recent
 Deliveries, shows each call and its response, and can redeliver one.
 
+### Who can run code on vgkraken
+
+Every pull request to a repo CI builds is evaluated and built on vgkraken, including one from a
+fork, opened by anyone, when the repo is public. Its flake's code runs there: evaluation as the
+buildbot user, builds as the Nix build users. So:
+
+- **Only listed repos are built.** The master's `repoAllowlist` is `ciRepos` in
+  `nix/clan/default.nix`, each repo named (`owner/name`); the topic alone (any repo the App is on
+  that carries it) is no longer enough. `ciRepos` is a `throw` until you list them.
+- **Builds reach the internet only.** A fixed-output derivation (the only kind of build with
+  network) runs as a Nix build user; on a machine with a buildbot worker those users get
+  `core.egress` (`nix/clan/build-egress.nix`, the rule guest isolation uses), which rejects the
+  tailnet and the LAN. Remote builds other machines send there are covered too.
+- **What isn't covered:** evaluation fetches (a flake input pointing at a LAN address) run as the
+  buildbot user, not a build user, and aren't restricted: restricting them would cut the master
+  off from remote workers on the tailnet.
+- **Pull requests from people without write access** can't be held back here: buildbot-nix at the
+  pin has no option for it that this repo knows of (the check is in the commands at the end of
+  this section).
+
+So list **private repos**, or public ones whose fork PRs you accept running on vgkraken with
+internet-only builds. A public repo you don't want that for must not be in `ciRepos`.
+
+Whether upstream offers a way to build PRs only from trusted authors, at the pin:
+
+```sh
+nix eval --impure --json --expr '
+  let f = builtins.getFlake "git+file://'"$PWD"'?dir=nix";
+      sys = f.inputs.nixpkgs.lib.nixosSystem { system = "x86_64-linux";
+        modules = [ f.inputs.buildbot-nix.nixosModules.buildbot-master ]; };
+      o = sys.options.services.buildbot-nix.master;
+      sub = x: if (x._type or null) == "option" then x.type.getSubOptions [ ] else x;
+  in { master = builtins.attrNames (sub o); github = builtins.attrNames (sub o.github); }'
+```
+
 ### What pushes and PRs show
 
 For each push to a branch and each pull request of a repo it builds, the master evaluates the
@@ -303,8 +339,8 @@ Once vgkraken is in the clan and its vars are generated, its whole master evalua
 - **vgkraken**: add it to the clan once it's back on the tailnet; that turns the `builders` and
   `buildbot` instances on (vgkraken builds, every other clan machine sends it builds, and it runs
   CI). Set its `maxJobs`, `speedFactor` and `publicHostKey` then
-  (`nix/clan/services/builders/README.md`), `tailnetDomain` and the worker's `cores`, and set up the
-  GitHub App first (CI with buildbot-nix).
+  (`nix/clan/services/builders/README.md`), `tailnetDomain`, the worker's `cores` and `ciRepos`,
+  and set up the GitHub App first (CI with buildbot-nix).
 - **Funnel in the tailnet policy**: the `funnel` node attribute for vgkraken (above), before it
   joins, or its `tailscale-serve` unit fails after 20 s and the hook stays private.
 - **vgnixmini**: its hardware config (above), then `clan machines install`.

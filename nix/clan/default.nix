@@ -29,6 +29,13 @@ let
 
   # the buildbot master's reach: the web UI on the tailnet, GitHub's webhook path alone through Funnel
   buildbotReach = import ./buildbot-reach.nix;
+
+  # The GitHub repos CI builds (owner/name), listed one by one: a repo here that also has the
+  # topic gets every push and every pull request evaluated and built on vgkraken, a fork's PR
+  # included, by whoever opened it (its builds reach the internet only: build-egress.nix). List
+  # private repos, or public ones where that's acceptable (docs/clan.md: who can run code on
+  # vgkraken). The user's to choose before vgkraken joins.
+  ciRepos = throw "nix/clan/default.nix: list the GitHub repos CI builds in ciRepos (owner/name; docs/clan.md: who can run code on vgkraken)";
 in
 clan-core.lib.clan {
   inherit self;
@@ -45,7 +52,9 @@ clan-core.lib.clan {
     imports = [
       (fromSubFlake name)
       ./estate.nix
-    ];
+    ]
+    # a CI worker's builds reach the internet only (core.egress, the NixOS core's)
+    ++ lib.optional (configurations.${name}.nixType == "nixos") ./build-egress.nix;
     # Moving under Clan changes nothing on a machine but what this repo asks for: Clan's
     # recommended defaults (on by default) turn on systemd-networkd and resolved and set
     # nix.settings, which under WSL fight its generated resolv.conf and can drop the routes
@@ -107,6 +116,8 @@ clan-core.lib.clan {
           roles.master.machines.vgkraken.settings = {
             domain = "vgkraken.${tailnetDomain}";
             admins = [ "vaibhav-gopal" ];
+            # these repos only, listed explicitly (the topic stays on as upstream applies it)
+            repoAllowlist = ciRepos;
             # GitHub's webhooks come in through Funnel, on its own port (buildbot-reach.nix)
             webhookBaseUrl = "https://vgkraken.${tailnetDomain}:${toString buildbotReach.hookPort}/";
           };

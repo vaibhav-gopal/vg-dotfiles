@@ -37,6 +37,7 @@ step "vgwsl2 under Clan is vgwsl2 without it" bash nix/scripts/tests/clan-inert.
 step "exports keep their shape" bash nix/scripts/tests/exports.test.sh
 step "buildbot-nix's options, as the Clan service sets them" bash nix/scripts/tests/buildbot-options.test.sh
 step "only the webhook path is public (Funnel)" bash nix/scripts/tests/funnel.test.sh
+step "CI's builds reach the internet only" bash nix/scripts/tests/build-egress.test.sh
 step "the root lock carries nix/'s pins" bash nix/scripts/tests/locks.test.sh
 step "lock-root.sh copies them" "${NIX[@]}" develop --command bash nix/scripts/tests/lock-root.test.sh
 step "profiles" bash nix/scripts/tests/profiles.test.sh
