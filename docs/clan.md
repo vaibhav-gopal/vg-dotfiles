@@ -180,15 +180,16 @@ GitHub App, under your account or an organisation that owns the repos):
 
 1. **Name and homepage**: any name; homepage `https://vgkraken.<tailnetDomain>`.
 2. **Callback URL** (the OAuth login): `https://vgkraken.<tailnetDomain>/auth/login`.
-3. **Webhook**: active, URL `https://vgkraken.<tailnetDomain>:8443/change_hook/github` (the one
-   public path, through Funnel: below), content type
-   `application/json`, and a secret you make (`openssl rand -hex 32`): it's the `webhookSecret`
-   prompt.
-4. **Repository permissions**: Contents read-only (to fetch the flake), Metadata read-only, Commit
-   statuses read and write (how results are shown), Pull requests read-only; Webhooks read and
-   write if upstream's README at the pinned version asks for it (it can manage repo webhooks).
-   **Organisation permissions**: Members read-only, if the app is on an organisation.
-5. **Subscribe to events**: Push and Pull request.
+3. **Webhook**: **off** (untick Active). buildbot-nix doesn't use the App's webhook: it creates its
+   own hook on each repo it builds, at `webhookBaseUrl` + `change_hook/github` (the Funnel URL,
+   below), signed with the `webhookSecret` you give it. With the App's webhook on too, every
+   event would arrive twice.
+4. **Repository permissions**: Contents read-only, Commit statuses read and write, Metadata
+   read-only, Webhooks read and write (to create those hooks: without it, creating them fails
+   with a 403). **Organisation permissions**: Members read-only, if the app is on an
+   organisation. No events to subscribe to (the App has no webhook).
+5. Make the webhook secret now, for the prompt: `openssl rand -hex 32`. It's the `webhookSecret`
+   var, set on every hook buildbot-nix creates; it's never entered on GitHub.
 6. Create it, then on its General page: note the **App ID** (`appId`) and **Client ID**
    (`oauthId`), **Generate a new client secret** (`oauthSecret`), and **Generate a private key**,
    which downloads a `.pem` (`appSecretKey`).
@@ -196,9 +197,8 @@ GitHub App, under your account or an organisation that owns the repos):
    `build-with-buildbot` (the repo's About > Topics): the master builds a repo the app is on only
    when it has the topic (`topic`, or `repoAllowlist` instead, in the instance's master settings).
 
-These permissions and events are from upstream's README as this service was written, which
-couldn't be read here: compare them with the README at the pinned revision
-(`nix flake metadata ./nix` shows it) before creating the app.
+These steps and permissions are upstream's (`docs/GITHUB.md` in buildbot-nix at the pinned
+revision, 12bdcf4; `nix flake metadata ./nix` shows it): compare them again after a bump.
 
 Then `clan vars generate vgkraken` asks for the five (`buildbot-github`): `appId` and `oauthId` are
 public (written to `vars/` plain, read when vgkraken evaluates, so generate them before
@@ -225,8 +225,9 @@ exactly that path on that port. The master's `webhookBaseUrl` is
 `https://vgkraken.<tailnetDomain>:8443/`, so buildbot builds the same hook URL. Every call through is
 checked against the webhook secret.
 
-**The webhook URL to give the GitHub App** (step 3 above):
-`https://vgkraken.<tailnetDomain>:8443/change_hook/github`.
+**The webhook URL** is `https://vgkraken.<tailnetDomain>:8443/change_hook/github`. You don't enter it
+anywhere: buildbot-nix sets it on each repo's own hook from `webhookBaseUrl` (the App's webhook stays
+off, step 3 above). A repo's Settings > Webhooks shows the hook it made, and its Recent Deliveries.
 
 **Funnel must be allowed in the tailnet policy**, or `tailscale funnel` fails and the
 `tailscale-serve` unit with it. In the admin console, Access controls, the policy file needs a
@@ -256,8 +257,8 @@ curl -sS -m 10 -o /dev/null -w '%{http_code}\n' "https://$host/"
 ```
 
 On vgkraken, `tailscale funnel status` lists the one funneled path (on 8443) and the tailnet-only
-route on 443. GitHub's side: the app's Advanced tab, Recent Deliveries, shows each call and its
-response, and can redeliver one.
+route on 443. GitHub's side: each repo's Settings > Webhooks, the hook buildbot-nix made, Recent
+Deliveries, shows each call and its response, and can redeliver one.
 
 ### What pushes and PRs show
 

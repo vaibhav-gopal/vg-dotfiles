@@ -49,7 +49,7 @@ On the master, `buildbot-github`, all prompted (docs/clan.md says where each com
 | --- | --- | --- |
 | `appId` | no (read at evaluation) | the GitHub App's ID |
 | `appSecretKey` | yes | the app's private key (`.pem`) |
-| `webhookSecret` | yes | the webhook secret set on the app |
+| `webhookSecret` | yes | the secret buildbot-nix signs the hooks it creates on each repo with (the App's own webhook stays off) |
 | `oauthId` | no (read at evaluation) | the app's Client ID |
 | `oauthSecret` | yes | the app's client secret |
 

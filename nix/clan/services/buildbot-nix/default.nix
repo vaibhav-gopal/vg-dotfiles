@@ -115,7 +115,7 @@ in
               prompts = {
                 appId = { description = "GitHub App ID (the app's General page, \"App ID\")"; type = "line"; persist = false; };
                 appSecretKey = { description = "GitHub App private key (the .pem the app's \"Generate a private key\" downloads)"; type = "multiline-hidden"; persist = false; };
-                webhookSecret = { description = "GitHub App webhook secret (the one you set on the app; make one with `openssl rand -hex 32`)"; type = "hidden"; persist = false; };
+                webhookSecret = { description = "Webhook secret for the hooks buildbot-nix creates on each repo (make one with `openssl rand -hex 32`; the App's own webhook stays off)"; type = "hidden"; persist = false; };
                 oauthId = { description = "GitHub App Client ID (the app's General page, \"Client ID\")"; type = "line"; persist = false; };
                 oauthSecret = { description = "GitHub App client secret (\"Generate a new client secret\")"; type = "hidden"; persist = false; };
               };
