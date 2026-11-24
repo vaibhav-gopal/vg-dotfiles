@@ -33,6 +33,7 @@ step() { # step <name> <command...>
 }
 
 step "evaluate every host" bash nix/scripts/check-hosts.sh
+step "vgwsl2 under Clan is vgwsl2 without it" bash nix/scripts/tests/clan-inert.test.sh
 step "exports keep their shape" bash nix/scripts/tests/exports.test.sh
 step "buildbot-nix's options, as the Clan service sets them" bash nix/scripts/tests/buildbot-options.test.sh
 step "only the webhook path is public (Funnel)" bash nix/scripts/tests/funnel.test.sh

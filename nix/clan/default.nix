@@ -46,6 +46,12 @@ clan-core.lib.clan {
       (fromSubFlake name)
       ./estate.nix
     ];
+    # Moving under Clan changes nothing on a machine but what this repo asks for: Clan's
+    # recommended defaults (on by default) turn on systemd-networkd and resolved and set
+    # nix.settings, which under WSL fight its generated resolv.conf and can drop the routes
+    # tailscale and SSH use. nix/scripts/tests/clan-inert.test.sh checks vgwsl2 against its build
+    # without Clan.
+    clan.core.enableRecommendedDefaults = false;
   }) machines;
 
   # this repo's Clan services (nix/clan/services/<name>, laid out as clan-community's)
