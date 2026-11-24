@@ -61,6 +61,11 @@ in
           default = null;
           description = "Its SSH host key, base64 (`base64 -w0 /etc/ssh/ssh_host_ed25519_key.pub` on it), so clients know it; null: root's known_hosts must have it";
         };
+        connectTimeout = lib.mkOption {
+          type = lib.types.ints.positive;
+          default = 5;
+          description = "Seconds a client's SSH waits to reach it (ConnectTimeout) before giving up on it for that build: an offline builder (a dual-boot machine in its other OS) then costs each build that long, not the TCP timeout";
+        };
       };
     };
 
@@ -93,6 +98,7 @@ in
           builders = lib.filterAttrs (name: _: name != machine.name) (roles.builder.machines or { });
           isBuilder = (roles.builder.machines or { }) ? ${machine.name};
           key = config.clan.core.vars.generators.${generatorName instanceName}.files."id_ed25519".path;
+          hostOf = name: builder: if builder.settings.hostName != null then builder.settings.hostName else name;
         in
         {
           # a builder declares the generator already (and needs no client key for itself)
@@ -103,8 +109,15 @@ in
           nix.distributedBuilds = true;
           # a builder fetches what the caches have rather than having it copied from the client
           nix.settings.builders-use-substitutes = true;
+          # the daemon's SSH to each builder gives up after its connectTimeout: an offline builder
+          # stalls a build seconds, not minutes (the trailing `Host *` keeps later lines global)
+          programs.ssh.extraConfig = lib.concatStrings (lib.mapAttrsToList (name: builder: ''
+            Host ${hostOf name builder}
+              ConnectTimeout ${toString builder.settings.connectTimeout}
+          '') builders) + lib.optionalString (builders != { }) "Host *\n";
+
           nix.buildMachines = lib.mapAttrsToList (name: builder: {
-            hostName = if builder.settings.hostName != null then builder.settings.hostName else name;
+            hostName = hostOf name builder;
             sshUser = "nix-ssh";
             sshKey = key;
             protocol = "ssh-ng";

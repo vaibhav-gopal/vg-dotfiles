@@ -25,8 +25,12 @@ got="$(nix --extra-experimental-features "nix-command flakes" eval --json --no-w
     clan = f.nixosConfigurations.${host}.config;
     plain = (f.inputs.wsl-src.outputs.mkNixos { rootSelf = f; inherit (f) configurations; }).${host}.config;
 
-    # differences Clan may make, each with why (none yet: vgwsl2 must come out the same)
+    # differences Clan may make, each with why (none yet: vgwsl2 must come out the same). When a
+    # Clan service this repo runs puts vgwsl2 in a role (the builders client, once vgkraken joins),
+    # what it asks for goes here: its units/etc/packages in `intended`, its nix.settings keys
+    # (distributedBuilds, builders-use-substitutes, ...) in `intendedSettings`
     intended = [ ];
+    intendedSettings = [ ];
 
     # what recommended defaults touch, compared value for value
     watched = {
@@ -37,7 +41,7 @@ got="$(nix --extra-experimental-features "nix-command flakes" eval --json --no-w
       "networking.firewall.enable" = c: c.networking.firewall.enable;
       "services.resolved.enable" = c: c.services.resolved.enable;
       "systemd.network.enable" = c: c.systemd.network.enable;
-      "nix.settings" = c: builtins.toJSON c.nix.settings;
+      "nix.settings" = c: builtins.toJSON (removeAttrs c.nix.settings intendedSettings);
       "services.openssh.enable" = c: c.services.openssh.enable;
       "services.tailscale.enable" = c: c.services.tailscale.enable;
     };

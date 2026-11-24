@@ -23,6 +23,7 @@ run NixOS VM tests) on a bigger machine with KVM.
 | `speedFactor` | `1` | relative speed; clients prefer the fastest free builder |
 | `supportedFeatures` | `[ "kvm" "nixos-test" "big-parallel" ]` | its system-features; add `"benchmark"` on a quiet machine |
 | `publicHostKey` | `null` | its SSH host key, base64; without it root's `known_hosts` on each client must have it |
+| `connectTimeout` | `5` | seconds a client's SSH waits to reach it (`ConnectTimeout` in each client's `ssh_config`, for that host): an offline builder costs each build that long, then the client builds elsewhere or itself |
 
 ## Vars
 
@@ -45,6 +46,13 @@ inventory.instances.builders = {
 ```
 
 ## Notes
+
+- **Trust, a known trade-off:** the key is one per instance and `nix-ssh` is a trusted user on each
+  builder, so every client holding the key can do on a builder's store what a trusted user can:
+  hand it unsigned paths and derivations, which then serve other clients and the builder itself.
+  A client that's compromised compromises the builders' stores. It's kept because every client
+  here is the owner's own machine; scoping it (untrusted `nix-ssh`, clients signing what they send
+  with their own keys, per-client keys) costs a signing key per client and isn't done.
 
 - With Tailscale SSH on the builder, tailscaled answers SSH on the tailnet address and its policy
   decides, not `authorized_keys`: allow `root` on each client to log in as `nix-ssh` on the builder,

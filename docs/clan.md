@@ -133,6 +133,13 @@ machines too).
 | `vgkraken` (buildbot master) | `buildbot-github` | `appId`, `appSecretKey`, `webhookSecret`, `oauthId`, `oauthSecret` (CI with buildbot-nix, below) | when vgkraken joins, before it's first evaluated |
 | `vgkraken` (master and worker) | `buildbot-worker-buildbot`, `buildbot-workers-buildbot` | none: the workers' password and `workers.json`, made by Clan | when vgkraken joins |
 
+The `builders-builders` key is one for the whole instance, and `nix-ssh` is a trusted user on the
+builder: any client holding it can put unsigned paths into vgkraken's store, which then serve the
+other clients. A known trade-off, kept because every client is your own machine
+(`nix/clan/services/builders/README.md`, Notes). Clients give up on an unreachable builder after 5 s
+(`connectTimeout`), so an offline vgkraken (booted into its other OS) delays a build by that much,
+then it builds elsewhere or locally.
+
 `clan vars generate <host>` asks for what's missing; `clan vars generate --generator tailscale
 --regenerate <host>` replaces a key. Each machine also gets its own age key on its first
 `clan vars generate`, which `clan machines update` uploads.
