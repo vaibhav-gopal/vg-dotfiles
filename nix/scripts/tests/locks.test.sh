@@ -4,7 +4,8 @@
 # the flake at the git root, finds the clan), and its flake.lock carries a copy of every pin under it.
 # Each pin under `machines` in flake.lock must equal the same input in nix/flake.lock, or the root's
 # `clan machines update` would build other inputs than `nixos-rebuild --flake ./nix#<host>`.
-# `dot update` relocks both. Reads the two lock files; fetches and builds nothing.
+# nix/scripts/lock-root.sh writes the copy (`dot update` runs it). Reads the two lock files; fetches
+# and builds nothing.
 # Usage: bash nix/scripts/tests/locks.test.sh   (exit 1 when they differ)
 # tend: vg-dotfiles/Composition
 set -uo pipefail
@@ -33,9 +34,9 @@ got="$(nix --extra-experimental-features "nix-command flakes" eval --raw --impur
     missing = builtins.filter (p: !builtins.elem p have) want;
     extra = builtins.filter (p: !builtins.elem p want) have;
   in
-  if machines == null then "flake.lock has no machines input: run `nix flake lock` at the repo root"
-  else if missing != [ ] then "flake.lock lacks nix/flake.lock'"'"'s ${builtins.head missing} (`dot update`, or `nix flake update machines` at the root)"
-  else if extra != [ ] then "flake.lock has ${builtins.head extra}, which nix/flake.lock hasn'"'"'t"
+  if machines == null then "flake.lock has no machines input: run `nix flake lock` at the repo root, then bash nix/scripts/lock-root.sh"
+  else if missing != [ ] then "flake.lock lacks nix/flake.lock'"'"'s ${builtins.head missing} (bash nix/scripts/lock-root.sh)"
+  else if extra != [ ] then "flake.lock has ${builtins.head extra}, which nix/flake.lock hasn'"'"'t (bash nix/scripts/lock-root.sh)"
   else "ok"' 2>&1 | tail -n 1)"
 
 if [[ "$got" == ok ]]; then

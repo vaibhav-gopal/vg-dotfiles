@@ -34,6 +34,7 @@ step() { # step <name> <command...>
 step "evaluate every host" bash nix/scripts/check-hosts.sh
 step "exports keep their shape" bash nix/scripts/tests/exports.test.sh
 step "the root lock carries nix/'s pins" bash nix/scripts/tests/locks.test.sh
+step "lock-root.sh copies them" "${NIX[@]}" develop --command bash nix/scripts/tests/lock-root.test.sh
 step "profiles" bash nix/scripts/tests/profiles.test.sh
 step "build the home layer (vgwsl2)" \
   "${NIX[@]}" build -L --no-link ./nix#homeConfigurations.vgwsl2.config.home-files

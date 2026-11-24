@@ -6,13 +6,15 @@
 {
   description = "Starter environment for vg-dotfiles";
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
     flake-utils.url = "github:numtide/flake-utils";
     # the machine flake, nix/: the source of truth for every machine. A relative path input, so it's
     # read from this same checkout (or the same fetched tree) and may reach above nix/ (home/) as it
-    # does on its own. Nothing here follows: its inputs keep nix/flake.lock's pins, which this lock
-    # copies; `dot update` relocks both, and nix/scripts/tests/locks.test.sh checks they agree.
+    # does on its own. nix/flake.lock is the one source of its pins: this lock's `machines` subtree is
+    # written from it by nix/scripts/lock-root.sh (`dot update` runs it), never resolved by Nix here,
+    # and nix/scripts/tests/locks.test.sh checks the two agree (docs/clan.md: the two locks).
     machines.url = "path:./nix";
+    # the dev shell's nixpkgs is the machines' (nixos-26.05), so the repo pins one nixpkgs
+    nixpkgs.follows = "machines/nixpkgs";
   };
 
   outputs = { self, nixpkgs, flake-utils, machines, ... }: (flake-utils.lib.eachDefaultSystem (system:
@@ -32,6 +34,7 @@
             packages = [
                 self.packages.${system}.dot
                 pkgs.shellcheck
+                pkgs.jq # nix/scripts/lock-root.sh
             ];
         };
     }

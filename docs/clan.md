@@ -26,17 +26,32 @@ checkout, and able to reach `home/` above it as `nix/` does) and re-exports its 
 scripts) works as before.
 
 That makes two locks: `nix/flake.lock`, the machines' pins, and `flake.lock`, which pins the root's
-own `nixpkgs` and `flake-utils` and carries a copy of every pin under `machines`, made from
-`nix/flake.lock` when `machines` is (re)locked. They must agree, or `clan machines update` would build
-other inputs than `nixos-rebuild --flake ./nix#<host>`:
+own `flake-utils` and carries a copy of every pin under `machines`. They must agree, or
+`clan machines update` would build other inputs than `nixos-rebuild --flake ./nix#<host>`.
 
-- `dot update` updates `nix/flake.lock`, then `nix flake update nixpkgs flake-utils machines` at the
-  root, which copies the new pins.
+`nix/flake.lock` is the one source of those pins; the root's copy is generated from it, never
+resolved by Nix at the root. Nix doesn't keep them equal on its own: locking or updating the root's
+`machines` input resolves nix/'s inputs again, so the copy drifted from `nix/flake.lock` (the first
+`nix flake lock` at the root did it). So:
+
+- `nix/scripts/lock-root.sh` writes the `machines` subtree of `flake.lock` from `nix/flake.lock`
+  (every node, its follows and its relative path inputs moved under `machines`), and keeps the
+  root's own pins. Once written, Nix keeps it: an input whose flakeref didn't change keeps its lock,
+  so `nix flake lock` at the root leaves it alone. Only `nix flake update` of `machines` (or of
+  everything) at the root resolves it again; don't, run `dot update`.
+- The root's `nixpkgs` follows `machines/nixpkgs`, so the repo pins one nixpkgs.
+- `dot update` updates `nix/flake.lock`, then the root's `flake-utils`, then runs `lock-root.sh`.
 - `nix/scripts/tests/locks.test.sh` (in `check.sh`) fails when a pin under `machines` differs from
-  `nix/flake.lock`'s.
+  `nix/flake.lock`'s, and `lock-root.test.sh` checks the script on a drifted lock.
 
-After changing `nix/flake.nix`'s inputs by hand: `nix flake lock --flake ./nix`, then
-`nix flake update machines` at the root.
+After changing `nix/flake.nix`'s inputs by hand (in a shell with jq: `nix develop` at the root):
+
+```sh
+nix flake lock ./nix              # nix/flake.lock: the new input's pin
+nix flake lock                    # the root: adds what's new under machines (resolved again)
+bash nix/scripts/lock-root.sh     # ... which this replaces with nix/flake.lock's pins
+bash nix/scripts/tests/locks.test.sh
+```
 
 Since the CLI writes vars beside the flake it's given (the root), the clan's `directory` is the
 repo root too (`nix/clan/default.nix`), so machines read their vars from the same `vars/` and `sops/`.

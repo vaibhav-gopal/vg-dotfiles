@@ -118,9 +118,10 @@ cmd_diff() {
 cmd_update() {
   head1 "Updating flake.lock"
   nix flake update --flake "$(repo)/nix" || die "nix/flake.lock didn't update"
-  # the root flake's lock copies nix/'s pins for its `machines` input: relock that from nix/flake.lock
-  # (nix/scripts/tests/locks.test.sh checks they agree), and its own dev shell inputs with it
-  nix flake update nixpkgs flake-utils machines --flake "$(repo)" || die "flake.lock didn't update"
+  # the root flake's own input, then its `machines` pins copied from nix/flake.lock: Nix would
+  # resolve them again and drift (nix/scripts/lock-root.sh; nix/scripts/tests/locks.test.sh checks)
+  nix flake update flake-utils --flake "$(repo)" || die "flake.lock didn't update"
+  bash "$(repo)/nix/scripts/lock-root.sh" || die "flake.lock's machines pins weren't copied from nix/flake.lock"
   git -C "$(repo)" diff --stat -- nix/flake.lock flake.lock
 }
 
