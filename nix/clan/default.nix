@@ -5,7 +5,7 @@
 # sops/ at the repo root, made by `clan vars generate`. docs/clan.md says how to add a machine and
 # deploy one.
 # tend: vg-dotfiles/Composition
-{ self, clan-core, lib, nixos-src, wsl-src, baseArgs }:
+{ self, clan-core, lib, nixos-src, wsl-src, buildbot-nix, baseArgs }:
 let
   inherit (baseArgs) configurations;
 
@@ -21,6 +21,11 @@ let
     # offline for now; joins the tailnet through the tailscale instance below once it's installed
     vgnixmini = { };
   };
+
+  # The tailnet's MagicDNS suffix (`<name>.ts.net`, the admin console's DNS page): a machine's
+  # name on the tailnet is `<host>.<tailnetDomain>`. Read only by what needs a full name (the
+  # buildbot master's URL); set it before vgkraken joins.
+  tailnetDomain = throw "nix/clan/default.nix: set tailnetDomain to the tailnet's MagicDNS suffix (the admin console's DNS page, e.g. tail1234.ts.net)";
 in
 clan-core.lib.clan {
   inherit self;
@@ -44,6 +49,8 @@ clan-core.lib.clan {
   modules = {
     "@vg/builders" = import ./services/builders;
     "@vg/tailscale" = import ./services/tailscale;
+    # called with the pinned buildbot-nix flake, whose NixOS modules it imports
+    "@vg/buildbot-nix" = import ./services/buildbot-nix { inherit buildbot-nix; };
   };
 
   inventory = {
@@ -61,21 +68,38 @@ clan-core.lib.clan {
         module = { name = "@vg/tailscale"; input = "self"; };
         roles.default.machines.vgnixmini = { };
         roles.default.settings = { ssh = true; trustInterface = true; };
-        # a machine's local services on the tailnet, e.g.:
-        # roles.serve.machines.vgnixmini.settings.routes = [ { port = 8080; } ];
+        # a machine's local services on the tailnet over HTTPS: vgkraken's buildbot web UI (its nginx,
+        # port 80) at https://vgkraken.<tailnetDomain>, once vgkraken is in the clan
+        roles.serve.machines = lib.optionalAttrs (machines ? vgkraken) {
+          vgkraken.settings.routes = [ { port = 80; } ];
+        };
       };
     }
     //
-      # Remote builds on vgkraken for every other machine. Waits on vgkraken joining the clan: an
-      # instance can't name a machine outside it, so this turns on when vgkraken is added above.
-      # Its maxJobs and speedFactor are set from the machine then, and its publicHostKey from
-      # `base64 -w0 /etc/ssh/ssh_host_ed25519_key.pub` on it.
+      # Waits on vgkraken joining the clan: an instance can't name a machine outside it, so these
+      # turn on when vgkraken is added above.
       lib.optionalAttrs (machines ? vgkraken) {
+        # Remote builds on vgkraken for every other machine. Its maxJobs and speedFactor are set
+        # from the machine then, and its publicHostKey from
+        # `base64 -w0 /etc/ssh/ssh_host_ed25519_key.pub` on it.
         builders = {
           module = { name = "@vg/builders"; input = "self"; };
           # the service's defaults until then: kvm, nixos-test and big-parallel, one job
           roles.builder.machines.vgkraken.settings = { };
           roles.client.tags = [ "all" ];
+        };
+
+        # CI (buildbot-nix): master and worker on vgkraken, its web UI on the tailnet (the serve
+        # route above). Needs the GitHub App first (docs/clan.md: CI with buildbot-nix), its ids
+        # and keys given to `clan vars generate vgkraken`.
+        buildbot = {
+          module = { name = "@vg/buildbot-nix"; input = "self"; };
+          roles.master.machines.vgkraken.settings = {
+            domain = "vgkraken.${tailnetDomain}";
+            admins = [ "vaibhav-gopal" ];
+          };
+          roles.worker.machines.vgkraken.settings.cores =
+            throw "nix/clan/default.nix: set the buildbot worker's cores from `nproc` on vgkraken";
         };
       };
   };

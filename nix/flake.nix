@@ -13,9 +13,14 @@
     # Clan's guide says not to make it follow a stable one; its machines build with this flake's
     # `nixpkgs` (the input of that name in the flake Clan is given).
     clan-core.url = "https://git.clan.lol/clan/clan-core/archive/26.05.tar.gz";
+    # buildbot-nix's NixOS modules, for the buildbot-nix Clan service (nix/clan/services/buildbot-nix),
+    # pinned by flake.lock. Its packages build with the machines' nixpkgs (26.05), so one nixpkgs runs
+    # the CI; if a pin needs a newer nixpkgs than that, drop the follows and say so here.
+    buildbot-nix.url = "github:nix-community/buildbot-nix";
+    buildbot-nix.inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  outputs = { self, nixpkgs, nixos-src, darwin-src, wsl-src, clan-core, ... }:
+  outputs = { self, nixpkgs, nixos-src, darwin-src, wsl-src, clan-core, buildbot-nix, ... }:
     let
       # attribute set of all configurations
       configurations = {
@@ -84,7 +89,7 @@
 
       # the clan: the machines Clan manages (nix/clan), each built from its sub-flake's modules
       clan = import ./clan {
-        inherit self clan-core nixos-src wsl-src baseArgs;
+        inherit self clan-core nixos-src wsl-src baseArgs buildbot-nix;
         inherit (nixpkgs) lib;
       };
 

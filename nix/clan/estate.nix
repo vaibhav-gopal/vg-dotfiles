@@ -16,5 +16,16 @@
       name = "nix-ssh";
       unit = "sshd.service";
       notes = "accepts remote Nix builds (Clan's builders service)";
+    }
+    # Clan's buildbot-nix service (its options exist only where a role imports upstream's module)
+    ++ lib.optional (config.services.buildbot-nix.master.enable or false) {
+      name = "buildbot-master";
+      unit = "buildbot-master.service";
+      notes = "CI for the GitHub repos its app is installed on, web UI at ${config.services.buildbot-nix.master.domain} on the tailnet (Clan's buildbot-nix service)";
+    }
+    ++ lib.optional (config.services.buildbot-nix.worker.enable or false) {
+      name = "buildbot-worker";
+      unit = "buildbot-worker.service";
+      notes = "builds for the buildbot-nix master (Clan's buildbot-nix service)";
     };
 }
