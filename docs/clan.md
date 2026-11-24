@@ -229,8 +229,13 @@ checked against the webhook secret.
 anywhere: buildbot-nix sets it on each repo's own hook from `webhookBaseUrl` (the App's webhook stays
 off, step 3 above). A repo's Settings > Webhooks shows the hook it made, and its Recent Deliveries.
 
-**Funnel must be allowed in the tailnet policy**, or `tailscale funnel` fails and the
-`tailscale-serve` unit with it. In the admin console, Access controls, the policy file needs a
+**Funnel must be allowed in the tailnet policy.** Without it, `tailscale funnel` doesn't fail: it
+prints a link to enable Funnel and waits. The `tailscale-serve` unit bounds it: after 20 s the call
+is killed and the unit fails, so the deploy (`clan machines update`, `nixos-rebuild switch`) ends
+reporting a failed unit instead of hanging; the tailnet routes, applied before the funnel, stay
+served, and the hook isn't public. The unit also fails if the node isn't up within 60 s. Once the
+policy allows it, `systemctl restart tailscale-serve` on vgkraken. In the admin console, Access
+controls, the policy file needs a
 `funnel` node attribute that covers vgkraken, e.g. for the machines you own:
 
 ```json
@@ -301,7 +306,7 @@ Once vgkraken is in the clan and its vars are generated, its whole master evalua
   (`nix/clan/services/builders/README.md`), `tailnetDomain` and the worker's `cores`, and set up the
   GitHub App first (CI with buildbot-nix).
 - **Funnel in the tailnet policy**: the `funnel` node attribute for vgkraken (above), before it
-  joins, or its `tailscale-serve` unit fails.
+  joins, or its `tailscale-serve` unit fails after 20 s and the hook stays private.
 - **vgnixmini**: its hardware config (above), then `clan machines install`.
 - **vgsquid-azul, -onyx, -jade**: move in; each also moves from `modules.tailscale` to the `tailscale`
   service once it's given an auth key (both set `services.tailscale`, so never both).

@@ -130,12 +130,19 @@
       nixosModule = { config, lib, ... }:
         let
           tailscale = "${config.services.tailscale.package}/bin/tailscale";
-          serve = r: "${tailscale} serve --bg --https=${toString r.httpsPort} --set-path=${lib.escapeShellArg r.path} "
-            + lib.escapeShellArg "http://${r.host}:${toString r.port}";
+          # `tailscale serve`/`funnel` can wait forever (Funnel not allowed in the tailnet policy
+          # prints a link and waits for it), so each gets `commandTimeout` seconds, and the unit a
+          # start timeout over the whole script: a deploy fails on it instead of hanging
+          waitUp = 60;
+          commandTimeout = 20;
+          bounded = cmd: "timeout ${toString commandTimeout} ${cmd}";
+          serve = r: bounded ("${tailscale} serve --bg --https=${toString r.httpsPort} --set-path=${lib.escapeShellArg r.path} "
+            + lib.escapeShellArg "http://${r.host}:${toString r.port}");
           # the mount path is stripped before proxying, so the target carries it back
-          funnel = r: "${tailscale} funnel --bg --https=${toString r.httpsPort} --set-path=${lib.escapeShellArg r.path} "
-            + lib.escapeShellArg "http://${r.host}:${toString r.port}${r.path}";
+          funnel = r: bounded ("${tailscale} funnel --bg --https=${toString r.httpsPort} --set-path=${lib.escapeShellArg r.path} "
+            + lib.escapeShellArg "http://${r.host}:${toString r.port}${r.path}");
           servePorts = map (r: r.httpsPort) settings.routes;
+          commands = 1 + builtins.length settings.routes + builtins.length settings.funnel;
         in
         {
           assertions = [{
@@ -160,15 +167,23 @@
             serviceConfig = {
               Type = "oneshot";
               RemainAfterExit = true;
+              # the wait for the node, every command's bound, and some slack: never a hung deploy
+              TimeoutStartSec = waitUp + commandTimeout * commands + 30;
               ExecStop = "${tailscale} serve reset";
             };
+            # (NixOS runs a unit's script with `set -e`: the first command that fails fails the unit)
             script = ''
-              # wait (up to a minute) for the node to be logged in and up
-              for _ in $(seq 60); do
-                ${tailscale} status >/dev/null 2>&1 && break
+              # wait (up to a minute) for the node to be logged in and up, or fail
+              up=
+              for _ in $(seq ${toString waitUp}); do
+                if ${tailscale} status >/dev/null 2>&1; then up=1; break; fi
                 sleep 1
               done
-              ${tailscale} serve reset
+              if [ -z "$up" ]; then
+                echo "tailscale-serve: the node isn't up after ${toString waitUp}s (logged out, or tailscaled down): nothing served" >&2
+                exit 1
+              fi
+              ${bounded "${tailscale} serve reset"}
               ${lib.concatMapStringsSep "\n" serve settings.routes}
               ${lib.concatMapStringsSep "\n" funnel settings.funnel}
             '';

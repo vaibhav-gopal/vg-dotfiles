@@ -11,7 +11,9 @@ the internet (`tailscale funnel`).
 - **serve**: a `tailscale-serve` unit that makes the machine's routes and funnel routes the whole
   serve config at every boot (`tailscale serve reset`, then one `tailscale serve --bg` per route and
   one `tailscale funnel --bg` per funnel route), and resets it when the role is taken away. The
-  machine must be in the default role too.
+  machine must be in the default role too. It can't hang a deploy: it fails if the node isn't up
+  within 60 s, each `tailscale` call is killed after 20 s (`tailscale funnel` waits forever when
+  the policy doesn't allow Funnel), and the unit has a start timeout over all of it.
 
 One instance per machine: the vars generator is the machine's `tailscale`, and a machine has one
 tailscaled.
@@ -37,7 +39,7 @@ made public on the internet through Tailscale Funnel (`tailscale funnel --bg`), 
 Funnel opens a whole HTTPS port, everything served on it, not a path: so a funnel route's
 `httpsPort` (443, 8443 or 10000, the ports Funnel offers) must be one no serve route uses, and its
 `path` can't be `/`; the role's assertions refuse either. The tailnet policy must give the machine
-the `funnel` node attribute, or `tailscale funnel` fails.
+the `funnel` node attribute, or `tailscale funnel` waits for it, and fails the unit after 20 s.
 
 ## Vars
 
