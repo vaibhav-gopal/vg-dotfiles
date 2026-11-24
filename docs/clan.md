@@ -12,7 +12,8 @@ Clan services on it. Remote builders, then buildbot-nix for builds, tests and CI
 | `flake.nix` (root) | takes `nix/` as its `machines` input and re-exports `clanInternals`, `clan`, `nixosConfigurations`, `darwinConfigurations`, `configurations`, `estate`, `exports` and `packages.<system>.clan-cli`, unchanged: the clan CLI reads the flake at the git root |
 | `nix/clan/default.nix` | the clan: its machines, how Clan reaches them (`deploy.targetHost`), and the inventory (which machine runs which Clan service, with what settings) |
 | `nix/clan/estate.nix` | the `estate` entries for what Clan services turn on (the services themselves know nothing of `estate`) |
-| `nix/clan/services/<name>` | this repo's Clan services, laid out as clan-community's (`default.nix`, `README.md`): `builders` and `tailscale` |
+| `nix/clan/services/<name>` | this repo's Clan services, laid out as clan-community's (`default.nix`, `README.md`): `builders`, `tailscale` and `buildbot-nix` |
+| `nix/scripts/lock-root.sh` | writes the root `flake.lock`'s copy of `nix/flake.lock` (below) |
 | `vars/`, `sops/` (root) | the machines' vars, written by `clan vars generate` (secrets encrypted, public values plain); commit them |
 
 ### Why a root flake, and two locks
@@ -68,8 +69,8 @@ Every other host stays on its sub-flake's `nixosSystem` or `darwinSystem` until 
 | Host | In the clan | Clan services |
 | --- | --- | --- |
 | `vgwsl2` | yes (update only) | none yet: its tailnet is `modules.tailscale` |
-| `vgnixmini` | yes (offline) | `tailscale`: joins with an auth key |
-| `vgkraken` | not yet | will be the `builders` builder |
+| `vgnixmini` | yes (offline; no hardware config yet, so it doesn't evaluate) | `tailscale`: joins with an auth key |
+| `vgkraken` | not yet | will be the `builders` builder, and the `buildbot` master and worker |
 | `vgsquid-*` | not yet | |
 | `vgmacbook` | not yet (nix-darwin) | |
 
@@ -126,18 +127,133 @@ machines too).
 | --- | --- | --- | --- |
 | `vgnixmini` | `tailscale` | `authKey`: a Tailscale auth key (admin console, Settings > Keys; one-off and pre-approved is enough, it's used only for the first login) | before its first install or update |
 | `vgkraken` and every client | `builders-builders` | none: an SSH key pair Clan makes | when vgkraken joins |
+| `vgkraken` (buildbot master) | `buildbot-github` | `appId`, `appSecretKey`, `webhookSecret`, `oauthId`, `oauthSecret` (CI with buildbot-nix, below) | when vgkraken joins, before it's first evaluated |
+| `vgkraken` (master and worker) | `buildbot-worker-buildbot`, `buildbot-workers-buildbot` | none: the workers' password and `workers.json`, made by Clan | when vgkraken joins |
 
 `clan vars generate <host>` asks for what's missing; `clan vars generate --generator tailscale
 --regenerate <host>` replaces a key. Each machine also gets its own age key on its first
 `clan vars generate`, which `clan machines update` uploads.
 
+## A machine's hardware config
+
+A NixOS host imports `nix/nixos/<host>/hardware-configuration.nix`, which only the machine itself
+can make, so a host without one doesn't evaluate: vgnixmini is in the clan but has none yet, so
+`clan machines list` shows it and everything else about it fails, `check-hosts.sh` included. On the
+machine (booted from the NixOS installer, or installed), `dot bootstrap vgnixmini` writes it into
+the repo, or by hand:
+
+```sh
+nixos-generate-config --show-hardware-config > nix/nixos/vgnixmini/hardware-configuration.nix
+git add nix/nixos/vgnixmini/hardware-configuration.nix
+```
+
+Clan's own hardware command (`clan machines update-hardware-config`) writes into Clan's
+`machines/<host>/` folder, which this repo doesn't use: the host's folder is where its config lives.
+
+## CI with buildbot-nix
+
+The `buildbot-nix` service (`nix/clan/services/buildbot-nix`, its README the manual) runs
+[buildbot-nix](https://github.com/nix-community/buildbot-nix): the master watches the GitHub repos
+its GitHub App is installed on, evaluates every flake check of each push and pull request, has the
+workers build them, and reports each one back to GitHub. The `buildbot` instance puts the master and
+a worker on vgkraken; it turns on when vgkraken joins the clan (`nix/clan/default.nix`), and needs
+two facts the repo doesn't hold yet, each a `throw` that names itself until it's set there:
+`tailnetDomain` (the tailnet's MagicDNS suffix, `<name>.ts.net`, on the admin console's DNS page)
+and the worker's `cores` (`nproc` on vgkraken).
+
+### Reaching the master
+
+Upstream's nginx serves the web UI as plain HTTP on vgkraken's port 80. The tailscale instance's
+`serve` role puts it on the tailnet over HTTPS (`roles.serve.machines.vgkraken`, route port 80), at
+`https://vgkraken.<tailnetDomain>`: the master's `domain`, and the base of every URL below. Tailscale
+serve needs HTTPS certificates on in the tailnet (admin console, DNS). The login is GitHub OAuth
+through the app; `admins` (`vaibhav-gopal`) may reload projects and cancel or restart builds.
+
+### The GitHub App (yours to set up)
+
+Before vgkraken's vars are generated, on GitHub (Settings > Developer settings > GitHub Apps > New
+GitHub App, under your account or an organisation that owns the repos):
+
+1. **Name and homepage**: any name; homepage `https://vgkraken.<tailnetDomain>`.
+2. **Callback URL** (the OAuth login): `https://vgkraken.<tailnetDomain>/auth/login`.
+3. **Webhook**: active, URL `https://vgkraken.<tailnetDomain>/change_hook/github`, content type
+   `application/json`, and a secret you make (`openssl rand -hex 32`): it's the `webhookSecret`
+   prompt.
+4. **Repository permissions**: Contents read-only (to fetch the flake), Metadata read-only, Commit
+   statuses read and write (how results are shown), Pull requests read-only; Webhooks read and
+   write if upstream's README at the pinned version asks for it (it can manage repo webhooks).
+   **Organisation permissions**: Members read-only, if the app is on an organisation.
+5. **Subscribe to events**: Push and Pull request.
+6. Create it, then on its General page: note the **App ID** (`appId`) and **Client ID**
+   (`oauthId`), **Generate a new client secret** (`oauthSecret`), and **Generate a private key**,
+   which downloads a `.pem` (`appSecretKey`).
+7. **Install App** on the repos to build (all, or the ones you pick), and give each the topic
+   `build-with-buildbot` (the repo's About > Topics): the master builds a repo the app is on only
+   when it has the topic (`topic`, or `repoAllowlist` instead, in the instance's master settings).
+
+These permissions and events are from upstream's README as this service was written, which
+couldn't be read here: compare them with the README at the pinned revision
+(`nix flake metadata ./nix` shows it) before creating the app.
+
+Then `clan vars generate vgkraken` asks for the five (`buildbot-github`): `appId` and `oauthId` are
+public (written to `vars/` plain, read when vgkraken evaluates, so generate them before
+`check.sh` evaluates vgkraken), the key and both secrets are encrypted. The workers' password and
+`workers.json` are made with them, no prompt.
+
+### GitHub must reach the webhook
+
+GitHub starts builds by calling the webhook, and tailscale serve is tailnet-only, so as set up here
+pushes and PRs start nothing (the web UI still works, and a project can be rebuilt from it). Making
+`/change_hook/github` public is your choice; the narrowest is Tailscale Funnel on that path alone,
+`tailscale funnel --bg --set-path=/change_hook/github http://127.0.0.1:80/change_hook/github` on
+vgkraken (the tailnet policy must allow Funnel for it), and every call it lets through is checked
+against the webhook secret. The tailscale service has no Funnel setting yet: once you choose it, it
+belongs there (a `funnel` flag on a serve route), not in a hand-run command.
+
+### What pushes and PRs show
+
+For each push to a branch and each pull request of a repo it builds, the master evaluates the
+flake's `checks` for `buildSystems` (x86_64-linux) and builds each on the workers. As upstream
+reports them, each check appears on the commit as a commit status (the PR's checks list, the commit's status icon), with a
+link to its build log on `https://vgkraken.<tailnetDomain>`, plus one for the evaluation itself; a
+failed evaluation or build is a failed status. A repo with no flake `checks` has nothing to build.
+
+### Checking the master's options
+
+The service sets upstream's options by name (`services.buildbot-nix.master.*`, `.worker.*`), and
+nothing evaluates them until vgkraken joins, so `nix/scripts/tests/buildbot-options.test.sh` (in
+`check.sh`) evaluates upstream's modules at the pin and checks each name is declared; run it after
+bumping `buildbot-nix` too. Its output lists what's missing:
+
+```sh
+bash nix/scripts/tests/buildbot-options.test.sh
+```
+
+What each option takes (types, defaults), at the pin:
+
+```sh
+nix eval --impure --json --expr '
+  let f = builtins.getFlake "path:'"$PWD"'/nix";
+      sys = f.inputs.nixpkgs.lib.nixosSystem { system = "x86_64-linux";
+        modules = with f.inputs.buildbot-nix.nixosModules; [ buildbot-master buildbot-worker ]; };
+  in builtins.mapAttrs (_: o: o.type.description or "options")
+       sys.options.services.buildbot-nix.master'
+```
+
+Once vgkraken is in the clan and its vars are generated, its whole master evaluates with it:
+`nix eval ./nix#nixosConfigurations.vgkraken.config.services.buildbot-nix.master --json`.
+
 ## What's left
 
-- **vgkraken**: add it to the clan once it's back on the tailnet; that turns the `builders` instance on
-  (vgkraken builds, every other clan machine sends it builds). Set its `maxJobs`, `speedFactor` and
-  `publicHostKey` then (`nix/clan/services/builders/README.md`).
+- **vgkraken**: add it to the clan once it's back on the tailnet; that turns the `builders` and
+  `buildbot` instances on (vgkraken builds, every other clan machine sends it builds, and it runs
+  CI). Set its `maxJobs`, `speedFactor` and `publicHostKey` then
+  (`nix/clan/services/builders/README.md`), `tailnetDomain` and the worker's `cores`, and set up the
+  GitHub App first (CI with buildbot-nix).
+- **The webhook's reach**: Funnel on `/change_hook/github`, or a public proxy, for pushes and PRs to
+  start builds (above); the user's choice.
+- **vgnixmini**: its hardware config (above), then `clan machines install`.
 - **vgsquid-azul, -onyx, -jade**: move in; each also moves from `modules.tailscale` to the `tailscale`
   service once it's given an auth key (both set `services.tailscale`, so never both).
 - **vgwsl2's tailnet**: the same move, when it's given a key.
 - **vgmacbook**: a darwin `mkClanMachine`, then into the clan.
-- **buildbot-nix**: CI on the builders, set up through Clan, next round.
