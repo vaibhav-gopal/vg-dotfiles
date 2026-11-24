@@ -16,7 +16,7 @@ ${B}dot${N} - this machine, from the vg-dotfiles checkout (admin)
 ${B}Apply${N}
   dot apply [--boot]            build and switch (--boot: from the next boot, for kernel changes)
   dot diff                      build, and show what would change against the running system
-  dot update                    bump flake.lock (then dot diff / dot apply)
+  dot update                    bump the pins, both locks (then dot diff / dot apply; never a plain nix flake update at the root)
   dot gc [--all]                delete generations older than 7 days (--all: every old one)
 ${B}Check${N}
   dot check [--all]             evaluate this machine (--all: every machine and home)

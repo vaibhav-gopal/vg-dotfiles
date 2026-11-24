@@ -102,8 +102,24 @@ bs_resolve_host() {
   [[ -n "$BS_HOST" ]] || BS_HOST="$(hostname -s 2>/dev/null || hostname)"
 }
 
+# Nix 2.26 or later: the flakes here take their sub-flakes as relative path inputs (the root's
+# path:./nix, nix/'s path:./nixos), which older Nix can't lock. `nix --version` ends with the Nix
+# version ("nix (Nix) 2.31.2", "nix (Determinate Nix 3.8.5) 2.30.2").
+BS_NIX_MIN_MAJOR=2
+BS_NIX_MIN_MINOR=26
+bs_check_nix() {
+  local v major minor
+  v="$(nix --version 2>/dev/null | awk '{ print $NF }')"
+  IFS=. read -r major minor _ <<<"$v"
+  [[ "$major" =~ ^[0-9]+$ && "$minor" =~ ^[0-9]+$ ]] || bs_die "can't tell this Nix's version (\`nix --version\`: '$v'); it needs $BS_NIX_MIN_MAJOR.$BS_NIX_MIN_MINOR or later"
+  if (( major < BS_NIX_MIN_MAJOR || (major == BS_NIX_MIN_MAJOR && minor < BS_NIX_MIN_MINOR) )); then
+    bs_die "Nix $v is too old: this repo's flakes need $BS_NIX_MIN_MAJOR.$BS_NIX_MIN_MINOR or later (relative path inputs). Run it with a newer one: nix shell nixpkgs#nixVersions.latest, then this again (README: Setting up a machine)"
+  fi
+}
+
 # step: the host exists in the flake for this archetype; sets BS_NIXTYPE and BS_USERNAME
 step_host() {
+  bs_check_nix
   bs_resolve_host
   local json
   json="$(bs_host_json "$BS_HOST")" || true

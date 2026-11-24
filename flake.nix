@@ -2,9 +2,12 @@
 # scripts), the flake templates new projects start from, and the machine flake's (nix/) outputs the
 # clan CLI reads. A fresh machine starts here:
 # `nix run github:vaibhav-gopal/vg-dotfiles#dot -- bootstrap <host>`.
+# Needs Nix 2.26 or later (the relative path input `path:./nix`). Update the pins with `dot update`,
+# never a plain `nix flake update` here: that re-resolves nix/'s inputs and drifts from
+# nix/flake.lock (nix/scripts/lock-root.sh, docs/clan.md).
 # tend: vg-dotfiles/Composition
 {
-  description = "Starter environment for vg-dotfiles";
+  description = "Starter environment for vg-dotfiles (Nix 2.26+; update pins with `dot update`, not `nix flake update`)";
   inputs = {
     flake-utils.url = "github:numtide/flake-utils";
     # the machine flake, nix/: the source of truth for every machine. A relative path input, so it's
