@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # What a change must pass before it's committed: every host evaluates, the shared home layer builds
 # (vgwsl2's home-files, ~1.1 GiB: a build failure that evaluation missed shipped once), the profiles and
-# exports keep their shape, the root flake's lock carries nix/'s pins, the scripts pass shellcheck and their tests, every flake template starts a
+# exports keep their shape, the buildbot-nix Clan service's option names exist upstream, the root
+# flake's lock carries nix/'s pins (and lock-root.sh writes it so), the scripts pass shellcheck and their tests, every flake template starts a
 # project that passes its own checks, and (where the machine has KVM) the guests stay isolated on a shared
 # host (a NixOS VM test). This repo runs no CI: these are the record, run on a Linux machine with Nix
 # before every commit (vgwsl2: wsl -d NixOS -- bash nix/scripts/check.sh).
@@ -33,6 +34,7 @@ step() { # step <name> <command...>
 
 step "evaluate every host" bash nix/scripts/check-hosts.sh
 step "exports keep their shape" bash nix/scripts/tests/exports.test.sh
+step "buildbot-nix's options, as the Clan service sets them" bash nix/scripts/tests/buildbot-options.test.sh
 step "the root lock carries nix/'s pins" bash nix/scripts/tests/locks.test.sh
 step "lock-root.sh copies them" "${NIX[@]}" develop --command bash nix/scripts/tests/lock-root.test.sh
 step "profiles" bash nix/scripts/tests/profiles.test.sh
