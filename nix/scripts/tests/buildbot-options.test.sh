@@ -8,11 +8,14 @@
 # tend: vg-dotfiles/Composition
 set -uo pipefail
 
-flake="${BUILDBOT_FLAKE:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)}" # the nix/ directory
+# nix/ as part of the repo (git+file, dir=nix), as exports.test.sh loads it: a path: copy of nix/
+# alone can't reach the repo root, which the clan inside it does. BUILDBOT_FLAKE: another flake reference.
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd -P)" # the repo root
+flake="${BUILDBOT_FLAKE:-git+file://$root?dir=nix}"
 
 got="$(nix --extra-experimental-features "nix-command flakes" eval --json --no-write-lock-file --impure --expr '
   let
-    f = builtins.getFlake "path:'"$flake"'";
+    f = builtins.getFlake "'"$flake"'";
     sys = f.inputs.nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       modules = with f.inputs.buildbot-nix.nixosModules; [ buildbot-master buildbot-worker ];

@@ -56,6 +56,9 @@ bash nix/scripts/tests/locks.test.sh
 
 Since the CLI writes vars beside the flake it's given (the root), the clan's `directory` is the
 repo root too (`nix/clan/default.nix`), so machines read their vars from the same `vars/` and `sops/`.
+So `nix/` is evaluated only as part of the repo: `./nix#…` or `git+file://<repo>?dir=nix` (what
+thalam reads), never `path:<repo>/nix`, which copies `nix/` alone, so anything reaching the clan
+(`estate`, `nixosConfigurations`) fails with "path '/nix/store/' is not in the Nix store".
 
 A clan machine is built from the same modules as before: its sub-flake's `mkClanMachine` gives Clan
 the module list its `nixosSystem` uses, plus `./<host>`. Clan gives every machine one set of
@@ -233,7 +236,7 @@ What each option takes (types, defaults), at the pin:
 
 ```sh
 nix eval --impure --json --expr '
-  let f = builtins.getFlake "path:'"$PWD"'/nix";
+  let f = builtins.getFlake "git+file://'"$PWD"'?dir=nix";
       sys = f.inputs.nixpkgs.lib.nixosSystem { system = "x86_64-linux";
         modules = with f.inputs.buildbot-nix.nixosModules; [ buildbot-master buildbot-worker ]; };
   in builtins.mapAttrs (_: o: o.type.description or "options")

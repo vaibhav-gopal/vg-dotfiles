@@ -7,7 +7,13 @@
 # tend: vg-dotfiles/Composition
 set -uo pipefail
 
-flake="${EXPORTS_FLAKE:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)}" # the nix/ directory (a real path: path: flakes refuse symlinks)
+# The flake as its real reader loads it: thalam evaluates `git+file://<repo>?rev=<commit>&dir=nix#estate`.
+# Not `path:<nix/>`: a path: flake is nix/ copied alone, and the clan inside it reaches the repo root
+# (its vars, `directory = ../..`), so `estate` fails there with "path '/nix/store/' is not in the Nix
+# store". The working tree (what git tracks), so uncommitted changes are checked too.
+# EXPORTS_FLAKE: another flake reference to check instead.
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd -P)" # the repo root (a real path)
+flake="${EXPORTS_FLAKE:-git+file://$root?dir=nix}"
 failures=0
 pass() { printf '  ok    %s\n' "$1"; }
 fail() { printf '  FAIL  %s\n' "$1"; failures=$((failures + 1)); }
@@ -16,7 +22,7 @@ fail() { printf '  FAIL  %s\n' "$1"; failures=$((failures + 1)); }
 check() { # check <description> <nix expression over `f` (the flake), giving "ok" or what's wrong>
   local got
   got="$(nix --extra-experimental-features "nix-command flakes" eval --raw --no-write-lock-file --impure --expr "
-    let f = builtins.getFlake \"path:$flake\"; lib = f.inputs.nixpkgs.lib;
+    let f = builtins.getFlake \"$flake\"; lib = f.inputs.nixpkgs.lib;
         firstBad = xs: let bad = builtins.filter (x: x != \"ok\") xs; in if bad == [ ] then \"ok\" else builtins.head bad;
     in $2" 2>&1 | tail -n 1)"
   if [[ "$got" == ok ]]; then pass "$1"; else fail "$1: $got"; fi
