@@ -1,0 +1,164 @@
+{
+  "id": "01a21e0f-d853-7494-af78-2cb8656c82c7",
+  "project": "01a12285-3830-73f2-b3ac-41f3fb692807",
+  "author": "agent:hub-worker",
+  "agent": "01a1d19f-fa21-7026-b108-1b85e68175e5",
+  "rationale": "Run 5 from the hub: the hostid fix, and manyhands folded into this repo (the user's decision): the llama-swap Clan service, its checks, the opencode config and the tuning doc.",
+  "why": "this agent's trust level is `propose`",
+  "ops": [
+    {
+      "op": "claim.add",
+      "id": "01a21e0f-d415-72a9-bf02-3e1b26aa7e1f",
+      "node": "01a20797-28df-74ee-9c6b-5712b563f77d",
+      "text": "Clan's networking.hostId (so /etc/hostid) is taken back, forced to null, on every clan machine without ZFS; it and the recommended defaults off live in nix/clan/inert.nix",
+      "why": "clan-inert.test.sh found vgwsl2 gained /etc/hostid under Clan; no module here sets hostId and only ZFS reads it, and no machine runs ZFS. Forced so it holds whatever priority Clan uses; a ZFS machine keeps Clan's."
+    },
+    {
+      "op": "claim.add",
+      "id": "01a21e0f-d415-72a9-bf02-3e1c78e38db6",
+      "node": "01a20797-28df-74ee-9c6b-5712b563f77d",
+      "text": "manyhands folds into vg-dotfiles: local LLM serving is rig, not product (the user's decision, 2026-11-23)",
+      "why": "The user's vg- repos are their own rig; manyhands (llama-swap roles, opencode config, tuning notes) turned out to be rig. Ported: nix/roles.nix to nix/clan/llm-roles.nix (phase 1: the coder), its launcher and fetch to the llama-swap Clan service, nix/checks.nix to nix/clan/checks.nix (launchers, fetch-model), opencode/opencode.json to home/modules/opencode, the design and runbook's still-true parts to docs/llm-serving.md. Dropped: the Jacquard manifests and placement, the product design (control plane, leases, colleague gateway, dashboard, Go components), and docs/ideas/claude-code-harness.md (a separate project idea, not rig; it stays in manyhands' history). The user archives manyhands; its history stays on GitHub."
+    },
+    {
+      "op": "node.add",
+      "id": "01a21e0f-d415-72a9-bf02-3e1de1b6e9f3",
+      "parent": "01a20797-28df-74ee-9c6b-5712b563f77d",
+      "name": "llama-swap",
+      "kind": "component",
+      "intent": "Local LLMs on a machine's GPU as a Clan service: NixOS's services.llama-swap on 127.0.0.1, each model (a role in nix/clan/llm-roles.nix, pinned by revision and sha256) a llama-server started on its first request and stopped when idle, its GGUF fetched on first start; opencode on the user's machines talks to it. Phase 1: the coder on vgwsl2 (CUDA under WSL).",
+      "status": "building"
+    },
+    {
+      "op": "claim.add",
+      "id": "01a21e0f-d415-72a9-bf02-3e1e4e3d9d89",
+      "node": "01a21e0f-d415-72a9-bf02-3e1de1b6e9f3",
+      "text": "No model loads at boot: llama-swap starts each one on its first request and stops it after idleUnload (600 s) idle, and the model download unit is never wanted at boot",
+      "why": "vghydra's GPU is shared with the user's games. llama-swap.test.sh checks no preload hook, the ttl and the fetch unit's wantedBy."
+    },
+    {
+      "op": "claim.add",
+      "id": "01a21e0f-d415-72a9-bf02-3e1ff2bce741",
+      "node": "01a21e0f-d415-72a9-bf02-3e1de1b6e9f3",
+      "text": "Phase 1 serves from NixOS-WSL only: wsl.useWindowsDriver (libcuda at /run/opengl-driver/lib), /dev/dxg allowed to the unit, the hardening CUDA trips over off, a static llama-swap user; the role asserts NixOS-WSL",
+      "why": "Only vgwsl2 serves in phase 1 (the orchestrator's scope: only what vgwsl2 needs). Bare metal (phase 2, Vulkan on the 7800 XTs) needs /dev/dri and the render group in the service first."
+    },
+    {
+      "op": "claim.add",
+      "id": "01a21e0f-d415-72a9-bf02-3e20a72a7507",
+      "node": "01a21e0f-d415-72a9-bf02-3e1de1b6e9f3",
+      "text": "llama.cpp comes from the machines' own nixpkgs 26.05, CUDA build at nixpkgs' default capabilities",
+      "why": "manyhands pinned its own nixpkgs because 25.11's b6981 predates Qwen3.5/3.6; the machines are on 26.05 (b9190) now. Default capabilities keep the CUDA cache usable."
+    },
+    {
+      "op": "node.code.link",
+      "node": "01a21e0f-d415-72a9-bf02-3e1de1b6e9f3",
+      "link": {
+        "kind": "path",
+        "value": "nix/clan/services/llama-swap/**"
+      }
+    },
+    {
+      "op": "node.code.link",
+      "node": "01a21e0f-d415-72a9-bf02-3e1de1b6e9f3",
+      "link": {
+        "kind": "path",
+        "value": "nix/clan/llm-roles.nix"
+      }
+    },
+    {
+      "op": "node.code.link",
+      "node": "01a21e0f-d415-72a9-bf02-3e1de1b6e9f3",
+      "link": {
+        "kind": "path",
+        "value": "nix/clan/checks.nix"
+      }
+    },
+    {
+      "op": "node.code.link",
+      "node": "01a21e0f-d415-72a9-bf02-3e1de1b6e9f3",
+      "link": {
+        "kind": "path",
+        "value": "docs/llm-serving.md"
+      }
+    },
+    {
+      "op": "node.check.set",
+      "node": "01a21e0f-d415-72a9-bf02-3e1de1b6e9f3",
+      "check": {
+        "kind": "test",
+        "name": "llama-swap",
+        "run": "bash nix/scripts/tests/llama-swap.test.sh",
+        "code": "nix/scripts/tests/llama-swap.test.sh",
+        "notes": "The llm instance on vgwsl2: option names at the pins, 127.0.0.1:8080, the on-demand coder, GPU access, no failed assertion; wsl.enable off must fail the service's assertion (control).",
+        "needs": [
+          "nix"
+        ]
+      }
+    },
+    {
+      "op": "node.check.set",
+      "node": "01a21e0f-d415-72a9-bf02-3e1de1b6e9f3",
+      "check": {
+        "kind": "test",
+        "name": "llm-checks",
+        "run": "nix build -L --no-link ./nix#checks.x86_64-linux.llm-launchers ./nix#checks.x86_64-linux.llm-fetch-model",
+        "notes": "The launchers shellchecked and the model download run against a local server (from manyhands' checks); no llama.cpp built.",
+        "needs": [
+          "nix"
+        ]
+      }
+    },
+    {
+      "op": "node.add",
+      "id": "01a21e0f-d415-72a9-bf02-3e21cd265864",
+      "parent": "01a122ba-8745-77c6-b15d-eb4d43047a58",
+      "name": "opencode",
+      "kind": "component",
+      "intent": "opencode, the coding agent, on local models only: its config a raw opencode.d/opencode.json linked live into ~/.config/opencode; on where a machine turns common.opencode on (vgwsl2).",
+      "status": "building"
+    },
+    {
+      "op": "node.code.link",
+      "node": "01a21e0f-d415-72a9-bf02-3e21cd265864",
+      "link": {
+        "kind": "path",
+        "value": "home/modules/opencode/**"
+      }
+    },
+    {
+      "op": "node.relate",
+      "from": "01a21e0f-d415-72a9-bf02-3e21cd265864",
+      "kind": "uses",
+      "to": "01a21e0f-d415-72a9-bf02-3e1de1b6e9f3"
+    },
+    {
+      "op": "todo.add",
+      "id": "01a21e0f-d415-72a9-bf02-3e22495d2f7f",
+      "title": "Retag the llama-swap and opencode files to their nodes once accepted",
+      "body": "Tagged vg-dotfiles/Clan and vg-dotfiles/Home until Clan/llama-swap and Home/opencode exist (the commit guard refuses tags naming no node).",
+      "by": "agent",
+      "refs": [
+        "nix/clan/services/llama-swap/default.nix",
+        "home/modules/opencode/default.nix"
+      ],
+      "waits_on": [],
+      "milestone": null
+    }
+  ],
+  "at": 1795800684627,
+  "from_draft": "01a21e07-32e7-76c5-b6e9-e06584a5f37d",
+  "origin": {
+    "model": "opus",
+    "harness": "claude-code 2.1.331",
+    "session": "01a20ae8-9ca4-74ed-b74a-eb5c46d581b0",
+    "machine": "VGHYDRA",
+    "repo": "C:/Users/Vaibhav/AppData/Roaming/tend/hub/worktrees/vg-dotfiles-clan-round-2-co-aca16cb92e58",
+    "branch": "hub/clan-round-2-cont-aca16cb92e58",
+    "commit": "9a279f8",
+    "tend": "tend 0.1.0",
+    "via": "hub-worker",
+    "parent": "c00ef262-5881-403c-818a-d731b03f96f2",
+    "worker": "aca16cb92e58"
+  }
+}

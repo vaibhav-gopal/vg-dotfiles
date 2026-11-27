@@ -1,0 +1,50 @@
+{
+  "id": "01a20b38-530e-73b4-9be0-a73d5e51e9e0",
+  "project": "01a12285-3830-73f2-b3ac-41f3fb692807",
+  "author": "agent:hub-worker",
+  "agent": "01a1d19f-fa21-7026-b108-1b85e68175e5",
+  "rationale": "Item 1 of the hub's second Clan round: make the clan CLI work against this repo; the obstacle met and the decision taken, as they happened.; Recorded as it happened: the hub's verification of item 1 failed the locks test.",
+  "why": "this agent's trust level is `propose`",
+  "ops": [
+    {
+      "op": "journal.add",
+      "id": "01a207a9-ce4e-739d-9fef-06ce6e514959",
+      "kind": "obstacle",
+      "node": "01a122ba-8745-77c6-b15d-eb4c74032ee0",
+      "title": "The clan CLI can't read a clan in nix/: it evaluates the flake at the git root",
+      "body": "Hub run in NixOS-WSL on round 1's branch: `nix run .#clan-cli -- machines list`, from nix/ and with `--flake git+file://<snapshot>?dir=nix`, failed with `attribute 'clanInternals' missing` although nix/flake.nix exports it. The CLI prefetches the flake and evaluates `path:<store path>`, which drops `?dir=`, and with no --flake it starts from the git root; so it always read the root flake. nix/ alone can't be a `path:` flake either: it reaches above itself (home/default.nix), so as path: it fails with `access to absolute path '/nix/store/home/default.nix'`. Not checked against clan-cli's source here (no network in the worker); the failure matches it.",
+      "supersedes": null
+    },
+    {
+      "op": "claim.add",
+      "id": "01a207a9-ce4e-739d-9fef-06cf229a6760",
+      "node": "01a122ba-8745-77c6-b15d-eb4c74032ee0",
+      "text": "The root flake re-exports nix/'s outputs for the clan CLI; Clan's vars live at the repo root; two locks kept equal by a test",
+      "why": "The root flake takes nix/ as a relative path input (`machines.url = \"path:./nix\"`, which reads the same checkout and may reach home/ as nix/ does) and re-exports clanInternals, clan, nixosConfigurations, darwinConfigurations, configurations, estate, exports and packages.<system>.clan-cli unchanged; nix/ stays the source of truth and every ./nix#… path keeps working. Rejected: moving the clan to the root (two homes for the machines, and nix/ would lose its clan); importing nix/flake.nix's outputs function from the root (its inputs declared twice). Because the CLI writes vars beside the flake it's given, the clan's `directory` is the repo root (`../..` in nix/clan/default.nix), so vars/ and sops/ are at the root rather than nix/. The root flake.lock carries a copy of nix/flake.lock's pins under `machines`: `dot update` relocks both (`nix flake update nixpkgs flake-utils machines` at the root after nix/), and nix/scripts/tests/locks.test.sh, in check.sh, fails when any pin under `machines` differs, so `clan machines update` and `nixos-rebuild --flake ./nix#<host>` build the same inputs."
+    },
+    {
+      "op": "journal.add",
+      "id": "01a207ad-eba8-70d2-be5b-af3cd436ee98",
+      "kind": "misstep",
+      "node": "01a122ba-8745-77c6-b15d-eb4c74032ee0",
+      "title": "A relative path input isn't locked from its own flake.lock: the root's `machines` pins came out fresh",
+      "body": "dbcf564 assumed `nix flake lock` at the root would copy nix/flake.lock's pins into the root lock for `machines = path:./nix`, and that `nix flake update machines` would re-seed them. The hub's run in NixOS-WSL: the root lock re-resolved every input under machines fresh (nixpkgs 94c3211b of 2026-11-21 instead of nix/flake.lock's f68407657ad2, a new nixpkgs-unstable, and so on), and locks.test.sh failed on the first differing pin (darwin-src/home-manager). Lesson: the root lock's machines subtree has to be written from nix/flake.lock, not left to Nix; the test that compares them is what caught it, before any machine was built from the root.",
+      "supersedes": null
+    }
+  ],
+  "at": 1795484570382,
+  "from_draft": "01a207a3-70b0-7687-a0b6-6eb0a9e18555",
+  "origin": {
+    "model": "opus",
+    "harness": "claude-code 2.1.330",
+    "session": "5d4be9de-5d04-4ea5-bcbb-f433c9d72023",
+    "machine": "VGHYDRA",
+    "repo": "C:/Users/Vaibhav/AppData/Roaming/tend/hub/worktrees/vg-dotfiles-clan-round-2-2fa2b2b15cff",
+    "branch": "hub/clan-round-2-2fa2b2b15cff",
+    "commit": "dbcf564",
+    "tend": "tend 0.1.0",
+    "via": "hub-worker",
+    "parent": "b162f7ea-c145-41bc-8b25-daef62592fcb",
+    "worker": "2fa2b2b15cff"
+  }
+}
