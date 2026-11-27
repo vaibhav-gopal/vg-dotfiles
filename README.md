@@ -136,8 +136,10 @@ Machines are moving under [Clan](https://clan.lol), one at a time: `vgwsl2` and 
 (`nix/clan`), the rest still build from their sub-flakes. Clan deploys them
 (`nix run .#clan-cli -- machines update vgwsl2` from the repo root, whose flake re-exports `nix/`'s),
 keeps their vars, and runs this repo's
-Clan services (`nix/clan/services`: remote `builders`, `tailscale`). [docs/clan.md](docs/clan.md)
-has the layout, adding a machine, the vars you must provide, and what's left.
+Clan services (`nix/clan/services`: remote `builders`, `tailscale`, CI with `buildbot-nix`, local
+LLMs with `llama-swap`). [docs/clan.md](docs/clan.md) has the layout, adding a machine, the vars you
+must provide, and what's left; [docs/llm-serving.md](docs/llm-serving.md) the local models (what
+runs where, what fits in 16 GB, tuning).
 
 ## Day to day: `dot`
 

@@ -12,7 +12,7 @@ Clan services on it. Remote builders, then buildbot-nix for builds, tests and CI
 | `flake.nix` (root) | takes `nix/` as its `machines` input and re-exports `clanInternals`, `clan`, `nixosConfigurations`, `darwinConfigurations`, `configurations`, `estate`, `exports` and `packages.<system>.clan-cli`, unchanged: the clan CLI reads the flake at the git root |
 | `nix/clan/default.nix` | the clan: its machines, how Clan reaches them (`deploy.targetHost`), and the inventory (which machine runs which Clan service, with what settings) |
 | `nix/clan/estate.nix` | the `estate` entries for what Clan services turn on (the services themselves know nothing of `estate`) |
-| `nix/clan/services/<name>` | this repo's Clan services, laid out as clan-community's (`default.nix`, `README.md`): `builders`, `tailscale` and `buildbot-nix` |
+| `nix/clan/services/<name>` | this repo's Clan services, laid out as clan-community's (`default.nix`, `README.md`): `builders`, `tailscale`, `buildbot-nix` and `llama-swap` (docs/llm-serving.md) |
 | `nix/scripts/lock-root.sh` | writes the root `flake.lock`'s copy of `nix/flake.lock` (below) |
 | `vars/`, `sops/` (root) | the machines' vars, written by `clan vars generate` (secrets encrypted, public values plain); commit them |
 
@@ -71,7 +71,7 @@ Every other host stays on its sub-flake's `nixosSystem` or `darwinSystem` until 
 
 | Host | In the clan | Clan services |
 | --- | --- | --- |
-| `vgwsl2` | yes (update only) | none yet: its tailnet is `modules.tailscale` |
+| `vgwsl2` | yes (update only) | `llama-swap` (`llm`: the coder, docs/llm-serving.md); its tailnet is `modules.tailscale` |
 | `vgnixmini` | yes (offline; no hardware config yet, so it doesn't evaluate) | `tailscale`: joins with an auth key |
 | `vgkraken` | not yet | will be the `builders` builder, and the `buildbot` master and worker |
 | `vgsquid-*` | not yet | |
