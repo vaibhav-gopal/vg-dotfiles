@@ -39,7 +39,9 @@
           pkgs-unstable = import nixpkgs-unstable commonPkgsConfig;
 
           # pass in: flake inputs // current system configuration // extra nixpkgs channels
-          specialArgs = inputs // conf // { inherit pkgs-unstable; };
+          args = inputs // conf // { inherit pkgs-unstable; };
+          # hostArgs: the same set again, for what hands it on (home-manager's extraSpecialArgs, nix/modules/home.nix)
+          specialArgs = args // { hostArgs = args; };
         in {
           inherit (conf) system; # inherit system > tells which specific `pkgs` / `nixpkgs` version to use 
           inherit specialArgs; # inherit specialArgs > pass in specialArgs into every sub module

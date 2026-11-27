@@ -46,7 +46,11 @@ that's only ever one of them sets `common.claude-code.profiles = [ "work" ];` (o
 
 ## Setting up a machine
 
-Install the OS (NixOS, NixOS-WSL, or macOS with nix), then:
+Install the OS (NixOS, NixOS-WSL, or macOS with nix), with **Nix 2.26 or later** (`nix --version`):
+the flakes here take their sub-flakes as relative path inputs (`path:./nix`), which older Nix can't
+lock, and fails on with a confusing error. On an older install, get a newer Nix for the bootstrap
+first: `nix --extra-experimental-features "nix-command flakes" shell nixpkgs#nixVersions.latest`
+(the bootstrap checks the version too). Then:
 
 ```bash
 nix --extra-experimental-features "nix-command flakes" \
@@ -126,6 +130,17 @@ it. Their shape is a contract versioned by `nix#exports.version`: renaming or re
 changing what one means, bumps it (adding one doesn't), and `nix/scripts/tests/exports.test.sh`
 fails until it does (it runs in `nix/scripts/check.sh`).
 
+## Clan
+
+Machines are moving under [Clan](https://clan.lol), one at a time: `vgwsl2` and `vgnixmini` are in
+(`nix/clan`), the rest still build from their sub-flakes. Clan deploys them
+(`nix run .#clan-cli -- machines update vgwsl2` from the repo root, whose flake re-exports `nix/`'s),
+keeps their vars, and runs this repo's
+Clan services (`nix/clan/services`: remote `builders`, `tailscale`, CI with `buildbot-nix`, local
+LLMs with `llama-swap`). [docs/clan.md](docs/clan.md) has the layout, adding a machine, the vars you
+must provide, and what's left; [docs/llm-serving.md](docs/llm-serving.md) the local models (what
+runs where, what fits in 16 GB, tuning).
+
 ## Day to day: `dot`
 
 `dot` (in every user's home, and in `nix develop` here) works on this machine: `.env`'s host, else the
@@ -135,7 +150,7 @@ hostname (`DOT_HOST=<host>` for another). `dot help` lists the commands and the 
 |---|---|
 | `dot apply [--boot]` | Rebuild and switch (`--boot`: from the next boot) |
 | `dot diff` | Build, and show what changes against the running system |
-| `dot update` | Bump `flake.lock` |
+| `dot update` | Bump the pins: `nix/flake.lock`, then the root `flake.lock` copied from it. The only way to update: a plain `nix flake update` at the root re-resolves nix/'s inputs on its own and drifts from `nix/flake.lock` (docs/clan.md, the two locks; `locks.test.sh` catches it) |
 | `dot check [--all]` / `dot test` | Evaluate this machine (or every one) / run the test suite |
 | `dot status` | Machine, generation, checkout |
 | `dot users` / `dot features` | Who logs in here / which masked features each user has |

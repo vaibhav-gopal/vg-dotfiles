@@ -36,6 +36,7 @@ git -C "$repo" init -q && git -C "$repo" add -A && git -C "$repo" -c user.name=t
 cat >"$tmp/bin/nix" <<'EOF'
 #!/usr/bin/env bash
 case "$*" in
+  --version) echo "nix (Nix) ${FAKE_NIX_VERSION:-2.31.2}" ;;
   *"#configurations.testhost"*|*"#configurations.otherhost"*)
     h="${*##*#configurations.}"; h="${h%% *}"
     printf '{"homedirectory":"/home/tester","hostname":"%s","nixType":"%s","system":"x86_64-linux","username":"tester","version":"26.05"}\n' "$h" "${FAKE_NIXTYPE:-nixos}" ;;
@@ -106,6 +107,12 @@ expect "and names the right script" grep -q 'run nix/scripts/bootstrap/nix-darwi
 
 run testhost --bogus
 expect "an unknown option fails" test "$rc" -ne 0
+
+FAKE_NIX_VERSION=2.18.8 run testhost --dry-run
+expect "a Nix older than 2.26 fails" test "$rc" -ne 0
+expect "and says what it needs" grep -q 'need 2.26 or later' <<<"$out"
+FAKE_NIX_VERSION=2.26.0 run testhost --dry-run
+expect "Nix 2.26 itself passes" test "$rc" -eq 0
 
 if (( failures )); then
   echo "$failures check(s) failed"

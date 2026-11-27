@@ -16,7 +16,7 @@ ${B}dot${N} - this machine, from the vg-dotfiles checkout (admin)
 ${B}Apply${N}
   dot apply [--boot]            build and switch (--boot: from the next boot, for kernel changes)
   dot diff                      build, and show what would change against the running system
-  dot update                    bump flake.lock (then dot diff / dot apply)
+  dot update                    bump the pins, both locks (then dot diff / dot apply; never a plain nix flake update at the root)
   dot gc [--all]                delete generations older than 7 days (--all: every old one)
 ${B}Check${N}
   dot check [--all]             evaluate this machine (--all: every machine and home)
@@ -117,8 +117,12 @@ cmd_diff() {
 
 cmd_update() {
   head1 "Updating flake.lock"
-  nix flake update --flake "$(repo)/nix"
-  git -C "$(repo)" diff --stat -- nix/flake.lock
+  nix flake update --flake "$(repo)/nix" || die "nix/flake.lock didn't update"
+  # the root flake's own input, then its `machines` pins copied from nix/flake.lock: Nix would
+  # resolve them again and drift (nix/scripts/lock-root.sh; nix/scripts/tests/locks.test.sh checks)
+  nix flake update flake-utils --flake "$(repo)" || die "flake.lock didn't update"
+  bash "$(repo)/nix/scripts/lock-root.sh" || die "flake.lock's machines pins weren't copied from nix/flake.lock"
+  git -C "$(repo)" diff --stat -- nix/flake.lock flake.lock
 }
 
 cmd_gc() {

@@ -1,0 +1,65 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "share": "disabled",
+  "enabled_providers": ["vghydra", "vgkraken", "box2"],
+  "model": "vghydra/coder",
+  "small_model": "vghydra/coder",
+  "provider": {
+    "vghydra": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "vghydra (5070 Ti)",
+      "options": { "baseURL": "http://localhost:8080/v1" },
+      "models": {
+        "coder": {
+          "name": "Coder: Qwen3.6-35B-A3B",
+          "limit": { "context": 131072, "output": 32768 }
+        }
+      }
+    },
+    "vgkraken": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "vgkraken (7800 XT)",
+      "options": { "baseURL": "https://vgkraken.tail45c23b.ts.net/v1" },
+      "models": {
+        "planner": {
+          "name": "Planner: Qwen3.6-27B",
+          "limit": { "context": 32768, "output": 8192 }
+        }
+      }
+    },
+    "box2": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "box2 (7800 XT)",
+      "options": { "baseURL": "https://box2.tail45c23b.ts.net/v1" },
+      "models": {
+        "reviewer": {
+          "name": "Reviewer: Qwen3-Coder-Next",
+          "limit": { "context": 131072, "output": 16384 }
+        }
+      }
+    }
+  },
+  "agent": {
+    "plan": { "model": "vghydra/coder" },
+    "review": {
+      "description": "Reviews the current diff for bugs before it is committed.",
+      "mode": "subagent",
+      "model": "box2/reviewer",
+      "prompt": "Review every uncommitted change for correctness bugs, regressions and missed edge cases: `git diff HEAD` (staged and unstaged), plus the new files `git status --short` lists as untracked (??), read in full. Report findings with file and line; do not edit files.",
+      "permission": { "edit": "deny" }
+    }
+  },
+  "permission": {
+    "edit": "ask",
+    "webfetch": "deny",
+    "bash": {
+      "*": "ask",
+      "git status*": "allow",
+      "git diff": "allow",
+      "git diff HEAD": "allow",
+      "git diff --staged": "allow",
+      "git log --oneline": "allow",
+      "ls*": "allow"
+    }
+  }
+}

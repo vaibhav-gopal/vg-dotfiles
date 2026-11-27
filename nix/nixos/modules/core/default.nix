@@ -9,6 +9,7 @@
     ./connectivity.nix
     ./desktop.nix
     ./devices.nix
+    ./egress.nix
     ./env.nix
     ./graphics.nix
     ./headless.nix
