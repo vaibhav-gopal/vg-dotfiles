@@ -52,15 +52,11 @@ clan-core.lib.clan {
     imports = [
       (fromSubFlake name)
       ./estate.nix
+      # moving under Clan changes nothing on a machine but what this repo asks for
+      ./inert.nix
     ]
     # a CI worker's builds reach the internet only (core.egress, the NixOS core's)
     ++ lib.optional (configurations.${name}.nixType == "nixos") ./build-egress.nix;
-    # Moving under Clan changes nothing on a machine but what this repo asks for: Clan's
-    # recommended defaults (on by default) turn on systemd-networkd and resolved and set
-    # nix.settings, which under WSL fight its generated resolv.conf and can drop the routes
-    # tailscale and SSH use. nix/scripts/tests/clan-inert.test.sh checks vgwsl2 against its build
-    # without Clan.
-    clan.core.enableRecommendedDefaults = false;
   }) machines;
 
   # this repo's Clan services (nix/clan/services/<name>, laid out as clan-community's)

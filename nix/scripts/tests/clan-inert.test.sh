@@ -38,6 +38,7 @@ got="$(nix --extra-experimental-features "nix-command flakes" eval --json --no-w
       "networking.useDHCP" = c: c.networking.useDHCP;
       "networking.nameservers" = c: c.networking.nameservers;
       "networking.hostName" = c: c.networking.hostName;
+      "networking.hostId" = c: c.networking.hostId;
       "networking.firewall.enable" = c: c.networking.firewall.enable;
       "services.resolved.enable" = c: c.services.resolved.enable;
       "systemd.network.enable" = c: c.systemd.network.enable;
