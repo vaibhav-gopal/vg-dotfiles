@@ -16,6 +16,7 @@
     ./freerdp
     ./git
     ./java
+    ./opencode
     ./rustup
     ./shell
     ./ssh
