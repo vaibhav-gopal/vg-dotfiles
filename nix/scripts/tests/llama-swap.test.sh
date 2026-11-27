@@ -6,8 +6,8 @@
 # - llama-swap serves the coder on 127.0.0.1:8080, started per request with `--port ${PORT}` and
 #   stopped after 600 s idle; nothing preloads at boot, and the model download is never wanted at boot;
 # - the unit runs as the static llama-swap user and may open /dev/dxg (the GPU under WSL);
-# - none of vgwsl2's assertions fail; the control: the same with wsl.enable off fails the
-#   service's NixOS-WSL-only assertion.
+# - none of vgwsl2's assertions fail; the control: the service's module alone, on a machine
+#   without NixOS-WSL, fails its NixOS-WSL-only assertion.
 # Evaluates vgwsl2 (no build). Usage: bash nix/scripts/tests/llama-swap.test.sh
 # tend: vg-dotfiles/Clan
 set -uo pipefail
@@ -26,7 +26,17 @@ got="$(nix --extra-experimental-features "nix-command flakes" eval --json --no-w
     coder = ls.settings.models.coder or { };
     unit = c.systemd.services.llama-swap.serviceConfig;
     failed = c: map (a: a.message) (builtins.filter (a: !a.assertion) c.assertions);
-    notWsl = (sys.extendModules { modules = [ { wsl.enable = lib.mkForce false; } ]; }).config;
+    # The control: the service'"'"'s module alone on a machine without NixOS-WSL (no wsl options),
+    # only its own assertions read. Not vgwsl2 with wsl.enable forced off: that evaluates every
+    # assertion of a machine NixOS-WSL no longer sets up (its home-manager user then has two
+    # home directories), which says nothing about this service.
+    service = import "'"$root"'/nix/clan/services/llama-swap" { };
+    bareMetal = (service.roles.server.perInstance {
+      settings = { models = { }; port = 8080; idleUnload = 600; firstStartTimeout = 3600; };
+    }).nixosModule { inherit lib; config = { }; options = { }; pkgs = { }; };
+    bareMetalRefused = builtins.any
+      (a: !a.assertion && lib.hasInfix "llama-swap: phase 1 serves from NixOS-WSL only" a.message)
+      (lib.concatMap (part: part.assertions or [ ]) bareMetal.config.contents);
   in [
     (if missing == [ ] && o ? wsl.useWindowsDriver then "ok"
      else "not declared at the pin: ${toString missing}${lib.optionalString (!(o ? wsl.useWindowsDriver)) " wsl.useWindowsDriver"}")
@@ -39,8 +49,8 @@ got="$(nix --extra-experimental-features "nix-command flakes" eval --json --no-w
     (if unit.User == "llama-swap" && builtins.elem "/dev/dxg rw" (lib.toList unit.DeviceAllow) && c.wsl.useWindowsDriver then "ok"
      else "no GPU for the unit: ${builtins.toJSON { inherit (unit) User DeviceAllow; }}")
     (if failed c == [ ] then "ok" else "assertions fail: ${builtins.toJSON (failed c)}")
-    (if builtins.any (lib.hasInfix "llama-swap: phase 1 serves from NixOS-WSL only") (failed notWsl) then "ok"
-     else "control: with wsl.enable off the service didn'"'"'t refuse")
+    (if bareMetalRefused then "ok"
+     else "control: on a machine without NixOS-WSL the service didn'"'"'t refuse")
   ]' 2>&1 | tail -n 1)"
 
 if [[ "$got" == '["ok","ok","ok","ok","ok","ok","ok"]' ]]; then
