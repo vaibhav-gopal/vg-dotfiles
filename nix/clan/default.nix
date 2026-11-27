@@ -65,6 +65,7 @@ clan-core.lib.clan {
     "@vg/tailscale" = import ./services/tailscale;
     # called with the pinned buildbot-nix flake, whose NixOS modules it imports
     "@vg/buildbot-nix" = import ./services/buildbot-nix { inherit buildbot-nix; };
+    "@vg/llama-swap" = import ./services/llama-swap;
   };
 
   inventory = {
@@ -73,6 +74,13 @@ clan-core.lib.clan {
     }) machines;
 
     instances = {
+      # Local LLMs (docs/llm-serving.md), phase 1: the coder on vgwsl2, served on 127.0.0.1:8080
+      # for opencode, loaded on its first request and stopped when idle (the GPU is shared with games)
+      llm = {
+        module = { name = "@vg/llama-swap"; input = "self"; };
+        roles.server.machines.vgwsl2.settings.models = { inherit (import ./llm-roles.nix) coder; };
+      };
+
       # The tailnet, joined with an auth key (a vars prompt). Only machines with no tailscale yet:
       # vgwsl2 and the vgsquid servers join through modules.tailscale (an interactive first
       # `tailscale up`), which sets the same services.tailscale; each moves here (and drops

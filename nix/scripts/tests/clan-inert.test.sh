@@ -25,11 +25,17 @@ got="$(nix --extra-experimental-features "nix-command flakes" eval --json --no-w
     clan = f.nixosConfigurations.${host}.config;
     plain = (f.inputs.wsl-src.outputs.mkNixos { rootSelf = f; inherit (f) configurations; }).${host}.config;
 
-    # differences Clan may make, each with why (none yet: vgwsl2 must come out the same). When a
-    # Clan service this repo runs puts vgwsl2 in a role (the builders client, once vgkraken joins),
+    # differences Clan may make, each with why: only what a Clan service this repo runs on vgwsl2
+    # asks for (Clan itself adds nothing: inert.nix). When another puts vgwsl2 in a role (the
+    # builders client, once vgkraken joins),
     # what it asks for goes here: its units/etc/packages in `intended`, its nix.settings keys
     # (distributedBuilds, builders-use-substitutes, ...) in `intendedSettings`
-    intended = [ ];
+    intended = [
+      # the llm instance (llama-swap) on vgwsl2: the proxy, which loads no model until asked for,
+      # and the by-hand model download (never started at boot)
+      "unit +llama-swap"
+      "unit +llama-swap-fetch"
+    ];
     intendedSettings = [ ];
 
     # what recommended defaults touch, compared value for value

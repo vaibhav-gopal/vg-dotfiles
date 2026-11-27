@@ -27,5 +27,11 @@
       name = "buildbot-worker";
       unit = "buildbot-worker.service";
       notes = "builds for the buildbot-nix master (Clan's buildbot-nix service)";
+    }
+    # Clan's llama-swap service
+    ++ lib.optional (config.services.llama-swap.enable or false) {
+      name = "llama-swap";
+      unit = "llama-swap.service";
+      notes = "local LLMs (${lib.concatStringsSep ", " (builtins.attrNames config.services.llama-swap.settings.models)}) on 127.0.0.1:${toString config.services.llama-swap.port}, each loaded on its first request and stopped when idle (Clan's llama-swap service)";
     };
 }
