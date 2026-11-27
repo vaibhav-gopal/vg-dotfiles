@@ -123,7 +123,13 @@
       packages.aarch64-darwin = clanCli "aarch64-darwin";
 
       # the NixOS VM tests (nix/nixos/tests): `nix build -L ./nix#checks.x86_64-linux.<name>`
-      checks = nixos-src.outputs.mkChecks baseArgs;
+      checks = nixpkgs.lib.recursiveUpdate (nixos-src.outputs.mkChecks baseArgs) {
+        # the llama-swap service's launchers and model download (nix/clan/checks.nix), no llama.cpp built
+        x86_64-linux = import ./clan/checks.nix {
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+          inherit (nixpkgs) lib;
+        };
+      };
 
       # make all home-manager configurations 
       # -- NOTE: This should NOT be used for home-manager use! I know, why the fuck does it exist then? Purely for nix-eval so I can debug home-manager options!

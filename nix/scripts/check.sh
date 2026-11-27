@@ -35,6 +35,8 @@ step() { # step <name> <command...>
 step "evaluate every host" bash nix/scripts/check-hosts.sh
 step "vgwsl2 under Clan is vgwsl2 without it" bash nix/scripts/tests/clan-inert.test.sh
 step "vgwsl2 serves its models through llama-swap" bash nix/scripts/tests/llama-swap.test.sh
+step "llama-swap's launchers and model download (no llama.cpp built)" \
+  "${NIX[@]}" build -L --no-link ./nix#checks.x86_64-linux.llm-launchers ./nix#checks.x86_64-linux.llm-fetch-model
 step "exports keep their shape" bash nix/scripts/tests/exports.test.sh
 step "buildbot-nix's options, as the Clan service sets them" bash nix/scripts/tests/buildbot-options.test.sh
 step "only the webhook path is public (Funnel)" bash nix/scripts/tests/funnel.test.sh
