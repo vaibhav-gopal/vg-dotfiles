@@ -1,4 +1,0 @@
-{
-  "key": "5891740a44afc052",
-  "sig": "4a0b12dfdcf8fbdd666e4167c68e627bdade235c9b9b0e0c50179a47dc4d9f65ffa4b92599ac223a18adafa60f8205fd9bfdf5fb05091e93e34c89e0da78080b"
-}
