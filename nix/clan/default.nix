@@ -50,7 +50,6 @@ clan-core.lib.clan {
   machines = lib.mapAttrs (name: _: {
     imports = [
       (fromSubFlake name)
-      ./estate.nix
       # moving under Clan changes nothing on a machine but what this repo asks for
       ./inert.nix
     ]

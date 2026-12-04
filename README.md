@@ -27,9 +27,9 @@ home-manager layer. Windows has its own repo, vg-dotfiles-windows.
 Every machine gets the same user-data tree as Windows (where it's `C:\vg-*`), in the home
 directory: `~/vg-workspace/{projects,school,work}`, `~/vg-studio/{music,projects,samples,.scratch}`,
 `~/vg-documents`, `~/vg-library`, `~/vg-tools/{bin,installers,licenses,standalone}`
-(`common.folders`). Every machine also clones the machine repos beside `~/vg-dotfiles`:
-`~/vg-paradigms`, `~/vg-deployments`, `~/vg-wallpapers` (private: HTTPS once `gh auth login` has
-run, else SSH with the host's key). A missing one is cloned at the next rebuild; an existing one is
+(`common.folders`). Every machine also clones the wallpapers repo beside `~/vg-dotfiles`, as
+`~/vg-wallpapers` (private: HTTPS once `gh auth login` has run, else SSH with the host's key). A
+missing repo is cloned at the next rebuild; an existing one is
 never pulled or reset (`git pull` is yours).
 
 Desktops show `~/vg-wallpapers/wallpapers` as a shuffled slideshow, a new image every 30 minutes,
@@ -123,14 +123,6 @@ reachable only over the tailnet.
   `core.headless.isolation.enable` they can't reach the tailnet or LAN from the host, see only their
   own processes and get a private `/tmp` (`nix/nixos/modules/core/isolation.nix`).
 
-## Exports others read
-
-`nix eval --json nix#configurations` (the machine table) and `nix#estate` (per host, the system services
-it runs, from `estate.services` in the modules that turn them on) are read by thalam, vg-estate's
-scanner. Their shape is a contract versioned by `nix#exports.version`: renaming or removing a field, or
-changing what one means, bumps it (adding one doesn't), and `nix/scripts/tests/exports.test.sh`
-fails until it does (it runs in `nix/scripts/check.sh`).
-
 ## Clan
 
 Machines are moving under [Clan](https://clan.lol), one at a time: `vgwsl2` and `vgnixmini` are in
@@ -172,7 +164,7 @@ some are unread, and `dot news` shows them all. A note's name is its id: never r
 
 `nix develop` in the repo root gives you `dot` and `shellcheck`. There's no CI: `bash nix/scripts/check.sh`
 (on Windows `wsl -d NixOS -- bash nix/scripts/check.sh`), on any Linux machine with Nix, before every
-commit, evaluates every host, builds the shared home layer, runs the profiles and exports tests,
+commit, evaluates every host, builds the shared home layer, runs the profiles tests,
 shellcheck and the bootstrap, wallpaper and `dot` tests (`bash nix/scripts/tests/<name>.test.sh`, or
 `dot test` for all of them), and starts a project from every flake template. Where the machine has KVM it
 also runs the NixOS VM tests in `nix/nixos/tests`, the master flake's `checks` (`nix build -L

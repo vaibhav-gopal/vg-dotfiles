@@ -259,11 +259,5 @@ in {
         '';
       };
     };
-
-    estate.services = [
-      { name = "slurmctld"; unit = "slurmctld.service"; notes = "one-node cluster ${host}: partition main (${cfg.defaultTime} default, ${cfg.maxTime} max), fairshare"; }
-      { name = "slurmd"; unit = "slurmd.service"; notes = "schedules cores and memory${lib.optionalString tt.enable ", ${toString cfg.cards}x tt:${cfg.cardType} (card ACL granted per job)"}; logins capped at ${toString cfg.login.cpus} CPUs, ${toString cfg.login.memory} MiB"; }
-      { name = "slurmdbd"; unit = "slurmdbd.service"; notes = "accounting on local MariaDB; users: ${lib.concatStringsSep ", " members}"; }
-    ];
   };
 }

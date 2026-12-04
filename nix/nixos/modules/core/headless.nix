@@ -55,15 +55,6 @@ in {
     # tailnet-only sshd still answers on tailscale0 when that interface isn't trusted
     networking.firewall.interfaces.tailscale0.allowedTCPPorts = lib.mkIf (cfg.sshd.enable && cfg.sshd.tailnetOnly) [ 22 ];
 
-    estate.services = lib.optional cfg.sshd.enable {
-      name = "openssh";
-      unit = "sshd.service";
-      tailnet_only = cfg.sshd.tailnetOnly;
-      notes = lib.concatStringsSep "; " ([
-        (if noKeys then "password login until a key is listed" else "key login only")
-      ] ++ lib.optional (config.profiles.standard != [ ]) "standard users (key only, no sudo): ${lib.concatStringsSep ", " config.profiles.standard}");
-    };
-
     assertions = [{
       assertion = cfg.sshd.tailnetOnly -> config.modules.tailscale.enable;
       message = "core.headless.sshd.tailnetOnly needs modules.tailscale.enable, or sshd is unreachable";

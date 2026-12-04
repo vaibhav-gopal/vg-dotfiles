@@ -8,10 +8,9 @@ Clan services on it. Remote builders, then buildbot-nix for builds, tests and CI
 
 | Where | What |
 | --- | --- |
-| `nix/flake.nix` | the `clan-core` input; `nixosConfigurations` is the sub-flakes' own with Clan's merged over them, so `estate`, `dot` and `check-hosts.sh` see one set; `clan`, `clanInternals` and `packages.<system>.clan-cli` for the CLI |
-| `flake.nix` (root) | takes `nix/` as its `machines` input and re-exports `clanInternals`, `clan`, `nixosConfigurations`, `darwinConfigurations`, `configurations`, `estate`, `exports` and `packages.<system>.clan-cli`, unchanged: the clan CLI reads the flake at the git root |
+| `nix/flake.nix` | the `clan-core` input; `nixosConfigurations` is the sub-flakes' own with Clan's merged over them, so `dot` and `check-hosts.sh` see one set; `clan`, `clanInternals` and `packages.<system>.clan-cli` for the CLI |
+| `flake.nix` (root) | takes `nix/` as its `machines` input and re-exports `clanInternals`, `clan`, `nixosConfigurations`, `darwinConfigurations`, `configurations` and `packages.<system>.clan-cli`, unchanged: the clan CLI reads the flake at the git root |
 | `nix/clan/default.nix` | the clan: its machines, how Clan reaches them (`deploy.targetHost`), and the inventory (which machine runs which Clan service, with what settings) |
-| `nix/clan/estate.nix` | the `estate` entries for what Clan services turn on (the services themselves know nothing of `estate`) |
 | `nix/clan/services/<name>` | this repo's Clan services, laid out as clan-community's (`default.nix`, `README.md`): `builders`, `tailscale`, `buildbot-nix` and `llama-swap` (docs/llm-serving.md) |
 | `nix/scripts/lock-root.sh` | writes the root `flake.lock`'s copy of `nix/flake.lock` (below) |
 | `vars/`, `sops/` (root) | the machines' vars, written by `clan vars generate` (secrets encrypted, public values plain); commit them |
@@ -23,7 +22,7 @@ The clan CLI doesn't evaluate `./nix` as a flake in a subfolder: it prefetches t
 So `clan machines list` read the root flake and found no `clanInternals`, from `nix/` too. The
 root flake takes `nix/` as a relative path input (`machines.url = "path:./nix"`: read from the same
 checkout, and able to reach `home/` above it as `nix/` does) and re-exports its outputs as they are.
-`nix/` stays the source of truth, and every `./nix#…` path (thalam's `nix#estate`, `dot`, the
+`nix/` stays the source of truth, and every `./nix#…` path (`dot`, the
 scripts) works as before.
 
 That makes two locks: `nix/flake.lock`, the machines' pins, and `flake.lock`, which pins the root's
@@ -56,9 +55,9 @@ bash nix/scripts/tests/locks.test.sh
 
 Since the CLI writes vars beside the flake it's given (the root), the clan's `directory` is the
 repo root too (`nix/clan/default.nix`), so machines read their vars from the same `vars/` and `sops/`.
-So `nix/` is evaluated only as part of the repo: `./nix#…` or `git+file://<repo>?dir=nix` (what
-thalam reads), never `path:<repo>/nix`, which copies `nix/` alone, so anything reaching the clan
-(`estate`, `nixosConfigurations`) fails with "path '/nix/store/' is not in the Nix store".
+So `nix/` is evaluated only as part of the repo: `./nix#…` or `git+file://<repo>?dir=nix`,
+never `path:<repo>/nix`, which copies `nix/` alone, so anything reaching the clan
+(`nixosConfigurations`) fails with "path '/nix/store/' is not in the Nix store".
 
 A clan machine is built from the same modules as before: its sub-flake's `mkClanMachine` gives Clan
 the module list its `nixosSystem` uses, plus `./<host>`. Clan gives every machine one set of

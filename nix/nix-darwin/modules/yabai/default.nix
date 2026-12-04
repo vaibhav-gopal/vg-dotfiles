@@ -20,10 +20,5 @@ in {
       config = cfg.config;
       enableScriptingAddition = cfg.enable_full_features;
     };
-    estate.services = [{
-      name = "yabai";
-      unit = "org.nixos.yabai";
-      notes = "tiling window manager; scripting addition ${if cfg.enable_full_features then "on (SIP partly off)" else "off"}";
-    }];
   };
 }

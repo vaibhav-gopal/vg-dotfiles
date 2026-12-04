@@ -22,11 +22,5 @@ in {
 
     # Trust traffic arriving over the tailnet (a host shared with other people turns it off).
     networking.firewall.trustedInterfaces = lib.mkIf cfg.trustTailnet [ "tailscale0" ];
-
-    estate.services = [{
-      name = "tailscale";
-      unit = "tailscaled.service";
-      notes = "own tailnet node; Tailscale SSH ${if cfg.ssh then "on" else "off"}";
-    }];
   };
 }

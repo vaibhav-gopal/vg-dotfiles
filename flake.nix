@@ -44,12 +44,12 @@
     # The machine flake's outputs, as they are, so the clan CLI works from the repo root. It
     # evaluates the flake at the git root (it prefetches the flake and reads `path:<store path>`,
     # losing `?dir=nix`), so `clan machines list` run anywhere in the checkout reads these; nix/
-    # stays where they're made, and `./nix#…` keeps working for everything else (thalam reads
-    # nix#estate). Clan's vars and sops folders are at the repo root for the same reason
-    # (nix/clan/default.nix: `directory`). docs/clan.md says how to run it.
+    # stays where they're made, and `./nix#…` keeps working for everything else. Clan's vars and
+    # sops folders are at the repo root for the same reason (nix/clan/default.nix: `directory`).
+    # docs/clan.md says how to run it.
     inherit (machines)
       clanInternals clan nixosConfigurations darwinConfigurations
-      configurations estate exports;
+      configurations;
 
     # starters for new projects: `nix flake init -t ~/vg-dotfiles#<name>` in an empty git repo
     # (dev-utils/nix-templates; nix/scripts/tests/templates.test.sh checks each one starts a project that passes)

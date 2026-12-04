@@ -47,7 +47,6 @@
       rootSelf.nixosModules.home
       rootSelf.nixosModules.profiles
       rootSelf.nixosModules.nix
-      rootSelf.nixosModules.estate
       ./modules
     ];
   in {

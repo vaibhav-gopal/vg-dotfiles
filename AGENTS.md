@@ -22,7 +22,7 @@
 - **Environments are declarative.** A project pins its toolchain in the repo (`rust-toolchain.toml`,
   `.python-version`, `packageManager` in `package.json`, `flake.nix`), so a fresh clone gets the right
   versions without instructions; system tools come only from version managers, never ad-hoc installers
-  (which ones, and how on each machine: vg-paradigms' toolbox and `machines.md`). Prefer a dev shell where
+  (rustup, uv, bun, scoop, nix; each machine's own setup says which it has). Prefer a dev shell where
   the project has one.
 - **Projects meet only through contracts.** Every arrow between two of your repos is one of a few kinds,
   and crosses a pin. **Depend:** a library, under semantic versions. **Manifest:** how an app is built and
@@ -33,8 +33,9 @@
   (an issue), never patched in from outside.
 - **Secrets never live in repos in the clear.** Two backends, by who uses the secret. Yours (accounts, keys you
   use yourself) are in Proton Pass. One a machine or service needs at run time is age-encrypted in the repo
-  that declares that service, to the machines that run it, and decrypted only there (vg-deployments'
-  `secrets/*.age`). The OS keychain holds only what a tool keeps for you on one machine.
+  that declares that service, to the machines that run it, and decrypted only there (here, Clan's vars:
+  `clan vars generate` encrypts them into `vars/` and `sops/`). The OS keychain holds only what a tool
+  keeps for you on one machine.
 - **Decisions are written down.** Where a feature belongs, the rules that apply, and the decisions and
   missteps behind them are kept with the project (its README, its docs, its commit messages); read them
   instead of guessing, and record what you decide.
@@ -70,7 +71,7 @@ How any coding agent works here: what to do, not which tool does it.
   them; act only on what the user asked for.
 - **Tests never touch real data:** temp folders and test fixtures, never the user's data.
 - **Before installing anything:** ask how this machine installs it; each machine's policy says
-  (vg-paradigms' `machines.md`).
+  (on the Nix machines: this repo's modules, never an ad-hoc install).
 - **Report honestly:** what you did, what you verified and how, what you didn't; a failing test is
   reported with its output, not worked around in silence.
 - **Commit what you say you commit:** compare the staged diff with the message before committing (an

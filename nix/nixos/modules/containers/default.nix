@@ -29,10 +29,5 @@ in {
       '';
       file = "nix/nixos/modules/containers/containers.md";
     };
-
-    estate.services = [{
-      name = "podman";
-      notes = "rootless Podman (docker-compatible) and distrobox for every user";
-    }];
   };
 }

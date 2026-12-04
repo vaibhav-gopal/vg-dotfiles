@@ -94,18 +94,9 @@
 
       clanCli = system: { clan-cli = clan-core.packages.${system}.clan-cli; };
     in {
-      # EXPORTS: `configurations` and `estate` are read by others (vg-estate's thalam, vg-paradigms' layers
-      # above), so their shape is a contract: renaming or removing a field, or changing what one means,
-      # bumps `exports.version` (adding a field doesn't). nix/scripts/tests/exports.test.sh checks the shape.
-      # The version lives here, not inside them: both are keyed by host name.
-      exports = {
-        version = 1;
-        outputs = [ "configurations" "estate" ];
-      };
-
       # the machine table itself, so scripts can look a host up without evaluating its system
-      # (nix/scripts/bootstrap reads its nixType and username before any hardware config exists)
-      # Export (exports.version): host = { username, system, hostname, version, homedirectory, nixType }
+      # (nix/scripts/bootstrap reads its nixType and username before any hardware config exists, and
+      # `dot` a host's nixType)
       inherit configurations;
 
       # make all nixos configurations: a host in the clan is Clan's (its sub-flake's modules and Clan's),
@@ -136,14 +127,8 @@
       # -- Hence, we do both!
       homeConfigurations = (nixos-src.outputs.mkHome baseArgs) // (wsl-src.outputs.mkHome baseArgs) // (darwin-src.outputs.mkHome baseArgs);
 
-      # per host: the system services it runs (and where it's hosted), for the estate (vg-estate's thalam):
-      # `nix eval --json nix#estate` (modules/estate.nix ; a host without its hardware config yet still answers)
-      # Export (exports.version): host = { services = [ { name, kind, unit?, tailnet_only?, notes? } ], hosted_on? }
       # what the admin `dot` evaluates per machine (nix/dot/eval.nix)
       dot = nixpkgs.lib.mapAttrs (_: import ./dot/eval.nix) (self.nixosConfigurations // self.darwinConfigurations);
-
-      estate = nixpkgs.lib.mapAttrs (_: sys: sys.config.estate.export)
-        (self.nixosConfigurations // self.darwinConfigurations);
 
       # reusable modules ; use within sub-flakes by accessing rootSelf.nixosModules
       nixosModules = {
@@ -151,7 +136,6 @@
         home = import ./modules/home.nix;
         profiles = import ./modules/profiles.nix;
         nix = import ./modules/nix.nix;
-        estate = import ./modules/estate.nix;
       };
 
       homeModules = {

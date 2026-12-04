@@ -7,7 +7,7 @@
 # Usage: bash nix/scripts/tests/buildbot-options.test.sh   (exit 1 when one is missing)
 set -uo pipefail
 
-# nix/ as part of the repo (git+file, dir=nix), as exports.test.sh loads it: a path: copy of nix/
+# nix/ as part of the repo (git+file, dir=nix): a path: copy of nix/
 # alone can't reach the repo root, which the clan inside it does. BUILDBOT_FLAKE: another flake reference.
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd -P)" # the repo root
 flake="${BUILDBOT_FLAKE:-git+file://$root?dir=nix}"
