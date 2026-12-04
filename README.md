@@ -180,11 +180,8 @@ also runs the NixOS VM tests in `nix/nixos/tests`, the master flake's `checks` (
 LAN or the tailnet, from a shell, a build or a container, and sees only their own processes and /tmp);
 without KVM it says it skipped them. They boot VMs, so `dot test` leaves them out.
 
-No hook runs it for you: run it yourself before committing. The Nix modules still point git's global
-`core.hooksPath` at `~/.config/git/hooks` on every machine (`common.git.tendHooks`, on by default), a
-folder nothing writes hooks into any more. While that option is on, git reads no repo's `.git/hooks`,
-so no hook runs in any repo, and each switch warns; turn it off (`common.git.tendHooks.enable = false`)
-to get each repo's own hooks back.
+No hook runs it for you: run it yourself before committing. The Nix modules set no global
+`core.hooksPath`, so git runs each repo's own `.git/hooks`, and this repo installs none.
 
 ## Starting a project
 
