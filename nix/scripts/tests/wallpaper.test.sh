@@ -2,7 +2,6 @@
 # Tests for vg-wallpaper (home/modules/wallpapers): builds the script from vgkraken's home config and
 # checks the image choice in throwaway folders (VG_WALLPAPER_DIR, XDG_STATE_HOME); no desktop is touched.
 # Usage: bash nix/scripts/tests/wallpaper.test.sh   (exit 1 on a failed check)
-# tend: vg-dotfiles/Home/wallpapers
 set -uo pipefail
 
 flake="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)" # the nix/ directory

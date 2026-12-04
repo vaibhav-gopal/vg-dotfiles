@@ -11,7 +11,6 @@
 # is held to their own share, and a lingering guest's own service comes back after a reboot.
 # Not covered here: the Tenstorrent card's per-job ACL (it needs the card).
 # Run: nix build -L ./nix#checks.x86_64-linux.isolation
-# tend: vg-dotfiles/NixOS/Core
 { nixpkgs, modules, specialArgsFor }:
 let
   system = "x86_64-linux";

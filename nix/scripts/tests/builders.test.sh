@@ -6,7 +6,6 @@
 # settings after it stay global (a trailing `Host *`). The control: a builder set to 7 gets 7, so
 # the value is the setting's, not a constant. Evaluates the service with nixpkgs' lib; builds nothing.
 # Usage: bash nix/scripts/tests/builders.test.sh
-# tend: vg-dotfiles/Clan/Builders
 set -uo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd -P)" # the repo root

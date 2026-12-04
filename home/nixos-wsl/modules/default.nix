@@ -1,5 +1,4 @@
 # imports every NixOS-WSL home module (none yet), and the NixOS-WSL defaults for the shared ones.
-# tend: vg-dotfiles/NixOS-WSL
 { lib, ... }:
 
 {

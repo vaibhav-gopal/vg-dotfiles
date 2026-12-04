@@ -1,7 +1,6 @@
 # What changed on vgsquid-jade, for the people who use it: each one's `dot` shows a note once, and
 # `dot news` all of them (dot.news, nix/modules/profiles.nix). Add one when a change reaches them;
 # the name is its id (never reuse one: whoever read it won't see it again).
-# tend: vg-dotfiles/NixOS/vgsquid-jade
 { ... }:
 {
   dot.news = {

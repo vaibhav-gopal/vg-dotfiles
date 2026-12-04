@@ -6,7 +6,6 @@
 # project that passes its own checks, and (where the machine has KVM) the guests stay isolated on a shared
 # host (a NixOS VM test). This repo runs no CI: these are the record, run on a Linux machine with Nix
 # before every commit (vgwsl2: wsl -d NixOS -- bash nix/scripts/check.sh).
-# tend: vg-dotfiles/Composition
 #
 # Usage: bash nix/scripts/check.sh        (from anywhere in the repo)
 # Exit:  0 when every step that ran passes, 1 when any fails (every step runs either way); a step this

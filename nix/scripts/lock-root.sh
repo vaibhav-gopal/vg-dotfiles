@@ -7,7 +7,6 @@
 # A lock Nix later rewrites keeps this subtree: an input whose flakeref didn't change keeps its lock.
 # `dot update` runs it after updating nix/flake.lock; nix/scripts/tests/locks.test.sh checks the result.
 # Usage: bash nix/scripts/lock-root.sh   (needs jq: in the root dev shell, `nix develop`)
-# tend: vg-dotfiles/Composition
 set -euo pipefail
 
 root="${LOCK_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)}" # the repo root

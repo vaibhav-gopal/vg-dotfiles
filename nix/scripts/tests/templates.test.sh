@@ -4,7 +4,6 @@
 # and whose dev shell has its tools; and the check fails once the project's test is broken (the control).
 # Usage: bash nix/scripts/tests/templates.test.sh [name...]   (default: every template ; exit 1 on a failed check)
 # NOTE:  the templates are read from git: `git add` new template files before testing them.
-# tend: vg-dotfiles/Dev utils
 set -uo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)" # the repo root (its flake has `templates`)

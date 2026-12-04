@@ -4,7 +4,6 @@
 # for one when their shell starts (vg-first-password, the one thing they may run as root, and only
 # for themselves, once). The admin's password comes from the install. Where someone lingers, `dot
 # help background` says what lingering keeps running and how (background.md).
-# tend: vg-dotfiles/NixOS/Core
 { config, lib, pkgs, ... }:
 let
   users = config.profiles.users;

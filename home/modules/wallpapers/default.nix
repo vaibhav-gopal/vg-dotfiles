@@ -2,7 +2,6 @@
 # `vg-wallpaper`, the script the desktops without a slideshow of their own run. Each platform wires
 # it up (home/nixos/modules/wallpaper and hyprland, home/nix-darwin/modules/wallpaper); the same
 # settings as Windows. Hyprland needs no script: hyprpaper 0.8 cycles a folder itself.
-# tend: vg-dotfiles/Home/wallpapers
 { config, lib, pkgs, usrlib, ... }:
 let
   cfg = config.common.wallpapers;

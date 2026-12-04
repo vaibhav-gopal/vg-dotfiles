@@ -7,7 +7,6 @@
 # nix/scripts/lock-root.sh writes the copy (`dot update` runs it). Reads the two lock files; fetches
 # and builds nothing.
 # Usage: bash nix/scripts/tests/locks.test.sh   (exit 1 when they differ)
-# tend: vg-dotfiles/Composition
 set -uo pipefail
 
 root="${LOCKS_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd -P)}" # the repo root

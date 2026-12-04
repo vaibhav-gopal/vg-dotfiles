@@ -1,5 +1,4 @@
 # flake template for any project: an empty dev shell (and a debug one on top) to fill in, loaded by direnv.
-# tend: vg-dotfiles/Dev utils/base
 {
   description = "A development environment";
   inputs = {

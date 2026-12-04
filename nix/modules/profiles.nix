@@ -6,7 +6,6 @@
 # machine's news for its users (dot.news, kept in the host's folder: every `dot` shows a note once).
 # Every user gets the home layer (nix/modules/home.nix); a host's `dot.help` topics reach every
 # user's `dot help` (/etc/dot/help.json), filtered by profile.
-# tend: vg-dotfiles/Shared
 { config, lib, usrlib, username, nixType, ... }:
 let
   cfg = config.profiles;

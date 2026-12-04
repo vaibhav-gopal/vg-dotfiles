@@ -4,7 +4,6 @@
 # same holds for remote builds other machines send there (the builders service). Glue, like
 # estate.nix: the Clan services are written for any clan and know nothing of this repo's modules.
 # Imported on NixOS machines only (core.egress is the NixOS core's; nix/clan/default.nix).
-# tend: vg-dotfiles/Clan/buildbot-nix
 { config, lib, ... }:
 {
   config = lib.mkIf (config.services.buildbot-nix.worker.enable or false) {

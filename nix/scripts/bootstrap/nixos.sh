@@ -3,7 +3,6 @@
 # hardware-configuration.nix, the first build (boot when the kernel changes, else switch), and
 # optionally the tailnet login. Idempotent: re-run it after the reboot to finish what is left.
 # Usage: nix/scripts/bootstrap/nixos.sh [host] [--dry-run] [--switch|--boot] [--with-tailscale] [--regen-hardware]
-# tend: vg-dotfiles/Composition/Bootstrap
 set -euo pipefail
 # shellcheck source=nix/scripts/bootstrap/lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"

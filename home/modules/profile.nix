@@ -2,7 +2,6 @@
 # features are on for each profile, the help topics their `dot` shows, and `config.lib.dot.source`,
 # which links a config file live into the admin's checkout and copies it into the store for anyone
 # else (they can't read the checkout).
-# tend: vg-dotfiles/Home
 { config, lib, usrlib, ... }:
 let
   cfg = config.profile;

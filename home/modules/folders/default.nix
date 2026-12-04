@@ -1,7 +1,6 @@
 # the user-data folders every machine shares with vg-dotfiles-windows (~/vg-workspace, ~/vg-studio, ...
 # where Windows has C:\vg-*), and the machine repos (vg-paradigms, vg-deployments, vg-wallpapers)
 # cloned beside this repo's checkout, as Windows clones them beside its own.
-# tend: vg-dotfiles/Home/folders
 { config, lib, pkgs, usrlib, ... }:
 let
   cfg = config.common.folders;
@@ -68,7 +67,7 @@ in {
     ];
     # Project repos are deliberately not here: projects start blank
     repos = usrlib.mkAttrsOption "Repos cloned (if missing) to ~/<name>, beside the vg-dotfiles checkout: name = HTTPS URL" {
-      vg-paradigms = "https://github.com/vaibhav-gopal/vg-paradigms.git"; # the baseline (Tend's home)
+      vg-paradigms = "https://github.com/vaibhav-gopal/vg-paradigms.git"; # the baseline: conventions every repo follows
       vg-deployments = "https://github.com/vaibhav-gopal/vg-deployments.git";
       vg-wallpapers = "https://github.com/vaibhav-gopal/vg-wallpapers.git"; # images in wallpapers/
     };

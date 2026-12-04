@@ -2,7 +2,6 @@
 # (separate from the Windows host), so it is reachable by MagicDNS name and
 # can accept Tailscale SSH. First join is interactive: `sudo tailscale up --ssh`.
 # After that the tailscaled-set service re-applies `tailscale set --ssh` at every boot.
-# tend: vg-dotfiles/NixOS-WSL
 { config, lib, usrlib, ... }:
 let
   cfg = config.modules.tailscale;

@@ -2,7 +2,6 @@
 # Tests for nix/scripts/bootstrap: runs the real nixos.sh in a throwaway repo with stand-in `nix`
 # and `sudo` on PATH, so nothing is evaluated, built or applied. Checks every step is idempotent.
 # Usage: bash nix/scripts/tests/bootstrap.test.sh   (exit 1 on the first failed check)
-# tend: vg-dotfiles/Composition/Bootstrap
 set -uo pipefail
 
 src="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"

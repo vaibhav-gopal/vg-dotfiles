@@ -1,5 +1,4 @@
 # connectivity: internet, the board's wifi/bluetooth chip, bluetooth and printing.
-# tend: vg-dotfiles/NixOS/Core
 { config, lib, usrlib, pkgs, ... }:
 let
   cfginternet = config.core.internet;

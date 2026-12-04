@@ -4,7 +4,6 @@
 # inputs' parents. On two small lock files in a temp folder (the repo's own are never touched):
 # locks.test.sh must fail on the drifted one first (the control), then pass.
 # Usage: bash nix/scripts/tests/lock-root.test.sh   (needs jq and nix: check.sh runs it in nix develop)
-# tend: vg-dotfiles/Composition
 set -uo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"

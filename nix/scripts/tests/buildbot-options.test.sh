@@ -5,7 +5,6 @@
 # evaluates upstream's master and worker modules at nix/flake.lock's pin and checks every option the
 # service sets is declared, so a wrong name, or a bump that renames one, fails here. Builds nothing.
 # Usage: bash nix/scripts/tests/buildbot-options.test.sh   (exit 1 when one is missing)
-# tend: vg-dotfiles/Composition
 set -uo pipefail
 
 # nix/ as part of the repo (git+file, dir=nix), as exports.test.sh loads it: a path: copy of nix/

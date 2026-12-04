@@ -3,7 +3,6 @@
 # A fresh distro logs in as `nixos`; when the configuration's user differs, the first build is a
 # `boot` and the distro must restart before that user exists (the steps are printed). Idempotent.
 # Usage: nix/scripts/bootstrap/nixos-wsl.sh [host] [--dry-run] [--switch|--boot]
-# tend: vg-dotfiles/Composition/Bootstrap
 set -euo pipefail
 # shellcheck source=nix/scripts/bootstrap/lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"

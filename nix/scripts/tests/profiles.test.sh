@@ -5,7 +5,6 @@
 # admin and keys or folders for an unknown user, and that help topics come and go with their module.
 # Nothing is built.
 # Usage: bash nix/scripts/tests/profiles.test.sh   (exit 1 if any check fails)
-# tend: vg-dotfiles/Shared
 set -uo pipefail
 
 flake="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"

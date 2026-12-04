@@ -1,5 +1,4 @@
 # master flake: composes the NixOS, nix-darwin and NixOS-WSL sub-flakes into one set of machines.
-# tend: vg-dotfiles/Composition
 {
   description = "Master Flake Composition";
 
@@ -95,7 +94,7 @@
 
       clanCli = system: { clan-cli = clan-core.packages.${system}.clan-cli; };
     in {
-      # EXPORTS: `configurations` and `estate` are read by others (Tend's estate, vg-paradigms' layers
+      # EXPORTS: `configurations` and `estate` are read by others (vg-estate's thalam, vg-paradigms' layers
       # above), so their shape is a contract: renaming or removing a field, or changing what one means,
       # bumps `exports.version` (adding a field doesn't). nix/scripts/tests/exports.test.sh checks the shape.
       # The version lives here, not inside them: both are keyed by host name.
@@ -137,7 +136,7 @@
       # -- Hence, we do both!
       homeConfigurations = (nixos-src.outputs.mkHome baseArgs) // (wsl-src.outputs.mkHome baseArgs) // (darwin-src.outputs.mkHome baseArgs);
 
-      # per host: the system services it runs (and where it's hosted), for Tend's estate:
+      # per host: the system services it runs (and where it's hosted), for the estate (vg-estate's thalam):
       # `nix eval --json nix#estate` (modules/estate.nix ; a host without its hardware config yet still answers)
       # Export (exports.version): host = { services = [ { name, kind, unit?, tailnet_only?, notes? } ], hosted_on? }
       # what the admin `dot` evaluates per machine (nix/dot/eval.nix)

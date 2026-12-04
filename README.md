@@ -8,7 +8,8 @@ home-manager layer. Windows has its own repo, vg-dotfiles-windows.
   turns it on; a host's folder only flips and overrides them.
 - App config lives as raw files in a module's `*.d` folder, linked into place, so an edit applies
   without a rebuild.
-- The design (why things are the way they are) is tracked in Tend: `tend design`.
+- The design's history (why things are the way they are, up to 2026-12-01) is in
+  [docs/design-history.md](docs/design-history.md).
 
 ## Machines
 
@@ -125,8 +126,8 @@ reachable only over the tailnet.
 ## Exports others read
 
 `nix eval --json nix#configurations` (the machine table) and `nix#estate` (per host, the system services
-it runs, from `estate.services` in the modules that turn them on) are read by Tend and the layers above
-it. Their shape is a contract versioned by `nix#exports.version`: renaming or removing a field, or
+it runs, from `estate.services` in the modules that turn them on) are read by thalam, vg-estate's
+scanner. Their shape is a contract versioned by `nix#exports.version`: renaming or removing a field, or
 changing what one means, bumps it (adding one doesn't), and `nix/scripts/tests/exports.test.sh`
 fails until it does (it runs in `nix/scripts/check.sh`).
 
@@ -179,12 +180,11 @@ also runs the NixOS VM tests in `nix/nixos/tests`, the master flake's `checks` (
 LAN or the tailnet, from a shell, a build or a container, and sees only their own processes and /tmp);
 without KVM it says it skipped them. They boot VMs, so `dot test` leaves them out.
 
-The pre-commit hook runs it for you: the design declares `check.sh` as the repo's commit test (`check`
-on Linux, `check-wsl` on Windows), and tend's hook dispatcher runs it. On every Nix machine git's global
-`core.hooksPath` is `~/.config/git/hooks` (`common.git.tendHooks`, on by default); once per machine, with
-tend installed, write the dispatcher there: `tend code hook --dispatcher ~/.config/git/hooks`. Until then
-no hook runs in any repo (each switch warns), since git reads no repo's `.git/hooks` with `core.hooksPath`
-set; the dispatcher runs each repo's own hook, then tend's where the repo has a `.tend/`.
+No hook runs it for you: run it yourself before committing. The Nix modules still point git's global
+`core.hooksPath` at `~/.config/git/hooks` on every machine (`common.git.tendHooks`, on by default), a
+folder nothing writes hooks into any more. While that option is on, git reads no repo's `.git/hooks`,
+so no hook runs in any repo, and each switch warns; turn it off (`common.git.tendHooks.enable = false`)
+to get each repo's own hooks back.
 
 ## Starting a project
 

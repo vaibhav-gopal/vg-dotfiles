@@ -1,6 +1,5 @@
 # flake template for a Python project: a uv workspace built with uv2nix / pyproject.nix (the package as a
 # virtualenv, pytest as the flake check), plus a dev shell with the project installed editable.
-# tend: vg-dotfiles/Dev utils/python
 #
 # uv owns the dependencies (`uv add`, `uv lock`; commit uv.lock); nix builds from uv.lock and never lets uv
 # install anything itself.

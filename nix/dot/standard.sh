@@ -2,7 +2,6 @@
 # The standard users' `dot`: working on a machine you don't administer. What's installed for you,
 # getting more without root (nix shell, dev shells from a template), your account, and the help
 # topics of the features on this machine. Help and output come from lib.sh.
-# tend: vg-dotfiles/Composition/dot
 
 dot_usage() {
   cat <<EOF

@@ -6,7 +6,6 @@
 # no such rule (vgkraken runs no guest isolation, which would add it too; checked here as well).
 # The rule's effect is tested in a VM by nix/nixos/tests/isolation.nix (the same core.egress).
 # Usage: bash nix/scripts/tests/build-egress.test.sh   (evaluates vgkraken; builds nothing)
-# tend: vg-dotfiles/Clan/buildbot-nix
 set -uo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd -P)" # the repo root

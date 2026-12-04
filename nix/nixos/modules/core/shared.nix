@@ -2,7 +2,6 @@
 # shared-<name>). New files and folders in it are writable by every member whatever their umask (a
 # default ACL), and new folders keep the group (setgid). Guests stay isolated otherwise
 # (core/isolation.nix): a shared folder is the one place they meet, and only the ones declared.
-# tend: vg-dotfiles/NixOS/Core
 { config, lib, ... }:
 let
   shares = lib.filterAttrs (_: members: members != [ ]) config.profiles.shared;

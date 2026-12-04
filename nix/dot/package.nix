@@ -3,7 +3,6 @@
 # Both share lib.sh, the help topics and the dev-shell layers (nix/dot/devshell); this adds each
 # one's built-in topics and docs. The home layer installs the one for the user's profile
 # (home/modules/dot); the root flake's `dot` is the admin's, for `dot bootstrap`.
-# tend: vg-dotfiles/Composition/dot
 { lib, pkgs, profile ? "admin", repoDefault ? "" }:
 let
   topic = title: file: { inherit title; text = ""; file = null; path = "${file}"; };

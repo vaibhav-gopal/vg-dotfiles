@@ -2,7 +2,6 @@
 # Tailscale SSH as a setting, serves local ports on the tailnet (`tailscale serve`) from a
 # machine's routes, and makes single paths public (`tailscale funnel`) from its funnel routes, each on
 # an HTTPS port of its own. README.md is the manual.
-# tend: vg-dotfiles/Composition
 { ... }:
 {
   _class = "clan.service";

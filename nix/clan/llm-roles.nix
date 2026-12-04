@@ -4,7 +4,6 @@
 # service (nix/clan/services/llama-swap) turns each into a model llama-swap starts on demand.
 # Phase 1 is the coder on vgwsl2 (vghydra's RTX 5070 Ti, 16 GB). The planner and reviewer (7800 XT
 # boxes) and how every number here was found: docs/llm-serving.md. Moved here from manyhands.
-# tend: vg-dotfiles/Clan
 #
 # `context` is also the model's `limit.context` in opencode's config
 # (home/modules/opencode/opencode.d/opencode.json): change both together. Extra arguments are

@@ -1,6 +1,5 @@
 # flake template for a Rust project: built with crane (dependencies once, then the package, clippy, fmt
 # and the tests as flake checks over the same artifacts), plus its dev shell.
-# tend: vg-dotfiles/Dev utils/rust
 {
   description = "A Rust project";
   inputs = {

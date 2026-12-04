@@ -4,7 +4,6 @@
 # credentials are vars prompts on the master; the workers' password is one shared var per
 # instance. Upstream's NixOS modules do the work: this wires them to Clan's vars and roles.
 # README.md is the manual; docs/clan.md says how to set up the GitHub App.
-# tend: vg-dotfiles/Composition
 #
 # Called with the pinned buildbot-nix flake (nix/flake.nix's input), whose modules it imports. The
 # services.buildbot-nix.* names below are upstream's at that pin: evaluating the master checks

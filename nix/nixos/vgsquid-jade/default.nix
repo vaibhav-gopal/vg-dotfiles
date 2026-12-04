@@ -1,6 +1,5 @@
 # vgsquid-jade (headless server, Tenstorrent Blackhole p150a, no GPU): flips and overrides the system module options for this machine.
 # X870 board (MediaTek MT7927 wifi 7); colleagues log in here with their own accounts.
-# tend: vg-dotfiles/NixOS/vgsquid-jade
 { ... }:
 {
   # the machine's hardware config (the bootstrap copies it in); imported once it exists, so the host

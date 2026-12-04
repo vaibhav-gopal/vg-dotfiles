@@ -2,7 +2,6 @@
 # nix/checks.nix: the launchers linted and the model download run against a local server. Neither
 # builds llama.cpp. nix/flake.nix puts them in checks.x86_64-linux; check.sh builds them.
 # (manyhands' third check, its Jacquard manifests, went with the manifests.)
-# tend: vg-dotfiles/Clan
 { pkgs, lib }:
 let
   launch = import ./services/llama-swap/launcher.nix { inherit lib; };

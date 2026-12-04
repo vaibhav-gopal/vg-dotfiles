@@ -1,6 +1,5 @@
 # home-manager as a system module: the shared home layer for every user in profiles.users, each
 # with their own profile, the host's masks and their own overrides.
-# tend: vg-dotfiles/Shared
 { config, lib, usrlib, hostArgs, username, homedirectory, ... }:
 let
   cfg = config.core.home;

@@ -1,5 +1,4 @@
 # git with the user's identity, delta as its pager, tend's hook dispatcher for every repo, and the GitHub CLI.
-# tend: vg-dotfiles/Home/git
 { config, lib, pkgs, usrlib, ... }:
 
 let

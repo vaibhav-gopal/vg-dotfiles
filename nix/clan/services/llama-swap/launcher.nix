@@ -2,7 +2,6 @@
 # then exec llama-server with the role's arguments. Plain functions over lib, so the service builds
 # its scripts from them and nix/checks (llm-launchers, llm-fetch-model) lint and exercise the same
 # text without building llama.cpp.
-# tend: vg-dotfiles/Clan
 { lib }:
 rec {
   # Shell that puts the file at `url` at $model once, checked against `sha256`: one download at a

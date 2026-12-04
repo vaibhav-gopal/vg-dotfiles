@@ -4,7 +4,6 @@
 # container's root, which is the user). Normal users get subordinate uid ranges by default, which
 # rootless containers need. On a shared host, core/isolation.nix extends the guests' network rule to
 # their containers.
-# tend: vg-dotfiles/NixOS/Containers
 { config, lib, pkgs, usrlib, ... }:
 let
   cfg = config.modules.containers;

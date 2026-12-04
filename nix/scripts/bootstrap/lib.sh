@@ -3,7 +3,6 @@
 # Bootstrap steps shared by every archetype: logging, the step runner, host lookup and .env.
 # Sourced by nixos.sh, nixos-wsl.sh and nix-darwin.sh; every step is idempotent (it checks before it
 # changes anything), so a bootstrap can be re-run at any point and only does what is left.
-# tend: vg-dotfiles/Composition/Bootstrap
 
 # The repo root, from this file's place in it (nix/scripts/bootstrap/lib.sh)
 BS_ROOT="${BS_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"

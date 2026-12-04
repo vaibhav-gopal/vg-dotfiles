@@ -2,7 +2,6 @@
 # reachable by MagicDNS name and can accept Tailscale SSH.
 # First join is interactive: `sudo tailscale up --ssh`. After that the tailscaled-set
 # service re-applies `tailscale set --ssh` at every boot, so the setting stays declarative.
-# tend: vg-dotfiles/NixOS/Tailscale
 { config, lib, usrlib, ... }:
 let
   cfg = config.modules.tailscale;

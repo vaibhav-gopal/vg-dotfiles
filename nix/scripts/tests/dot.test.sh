@@ -5,7 +5,6 @@
 # never overwrite, and the refusals (an unknown command or topic, the admin's password over ssh,
 # no checkout). Then the admin's inspection commands on the real vgsquid-jade configuration.
 # Usage: bash nix/scripts/tests/dot.test.sh   (exit 1 if any check fails)
-# tend: vg-dotfiles/Composition/dot
 set -uo pipefail
 
 src="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"

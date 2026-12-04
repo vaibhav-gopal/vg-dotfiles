@@ -4,7 +4,6 @@
 # the master flake merges both into one nixosConfigurations. Vars (keys, prompts) live in vars/ and
 # sops/ at the repo root, made by `clan vars generate`. docs/clan.md says how to add a machine and
 # deploy one.
-# tend: vg-dotfiles/Composition
 { self, clan-core, lib, nixos-src, wsl-src, buildbot-nix, baseArgs }:
 let
   inherit (baseArgs) configurations;

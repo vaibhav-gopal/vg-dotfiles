@@ -1,6 +1,5 @@
 # flake template for a C/C++ project: CMake and Ninja, the package built with its CTest tests as the flake
 # check, plus a dev shell with clangd (compile_commands.json is exported) and a debugger.
-# tend: vg-dotfiles/Dev utils/cpp
 {
   description = "A C/C++ project";
   inputs = {

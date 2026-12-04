@@ -5,7 +5,6 @@
 # Needs Nix 2.26 or later (the relative path input `path:./nix`). Update the pins with `dot update`,
 # never a plain `nix flake update` here: that re-resolves nix/'s inputs and drifts from
 # nix/flake.lock (nix/scripts/lock-root.sh, docs/clan.md).
-# tend: vg-dotfiles/Composition
 {
   description = "Starter environment for vg-dotfiles (Nix 2.26+; update pins with `dot update`, not `nix flake update`)";
   inputs = {
@@ -54,7 +53,6 @@
 
     # starters for new projects: `nix flake init -t ~/vg-dotfiles#<name>` in an empty git repo
     # (dev-utils/nix-templates; nix/scripts/tests/templates.test.sh checks each one starts a project that passes)
-    # tend: vg-dotfiles/Dev utils
     templates = let
       template = name: description: {
         path = ./dev-utils/nix-templates + "/${name}";

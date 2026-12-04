@@ -2,7 +2,6 @@
 # applied to nixosConfigurations.<host> (or darwinConfigurations.<host>); parameters go in through
 # `nix eval --apply`. Every row is flat and JSON-safe,
 # so the shell side only formats it.
-# tend: vg-dotfiles/Composition/dot
 let
   inherit (builtins) attrNames concatLists concatStringsSep filter isAttrs isBool isFunction isList
     isString length match tryEval toJSON typeOf head;

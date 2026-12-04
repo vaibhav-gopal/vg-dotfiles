@@ -1,7 +1,6 @@
 # the wallpaper slideshow (common.wallpapers) on the NixOS desktops: Plasma's own slideshow and a
 # GNOME loop, each started at login by an XDG autostart entry only that desktop runs. Hyprland starts
 # its loop from hypr.d/autostart.conf, with the rest of its session.
-# tend: vg-dotfiles/Home/wallpapers
 { config, lib, ... }:
 let
   cfg = config.common.wallpapers;

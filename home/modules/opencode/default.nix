@@ -4,7 +4,6 @@
 # a model's `context` is its limit.context here, change both together); `vgkraken` and `box2`
 # are phase 2's planner and reviewer, not served yet. Sharing is off and only these providers are
 # enabled, so nothing falls back to a cloud model. docs/llm-serving.md: the harness.
-# tend: vg-dotfiles/Home
 { config, lib, pkgs, usrlib, ... }:
 let
   cfg = config.common.opencode;

@@ -2,7 +2,6 @@
 # (nix/clan/default.nix gives them to it): the web UI on the tailnet only, and GitHub's webhook path
 # alone on the internet through Funnel, on an HTTPS port nothing else is served on (Funnel opens a
 # whole port). nix/scripts/tests/funnel.test.sh checks the public part is exactly the hook path.
-# tend: vg-dotfiles/Clan/buildbot-nix
 rec {
   # the one public path: GitHub's webhook (buildbot's change hook), on Funnel's port 8443
   hookPath = "/change_hook/github";

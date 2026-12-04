@@ -2,7 +2,6 @@
 # (core.headless.uptime): it never sleeps, blanks, dims or locks, whoever asks (GNOME at the console suspended jade under
 # running jobs once: it counts only console input), Wi-Fi doesn't power-save, and a panic or a hang
 # reboots it instead of leaving it stuck.
-# tend: vg-dotfiles/NixOS/Core
 { config, lib, usrlib, pkgs, username, ... }:
 let
   cfg = config.core.headless;

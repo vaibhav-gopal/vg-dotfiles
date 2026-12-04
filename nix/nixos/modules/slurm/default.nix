@@ -6,7 +6,6 @@
 # user's 1G hugepage files), and login sessions (user.slice) get a capped share of CPU and memory.
 # Secrets are made on the host, never in the store: the munge key and the database password are
 # generated at first boot under /etc/munge and /var/lib/slurmdbd.
-# tend: vg-dotfiles/NixOS/Slurm
 { config, lib, pkgs, usrlib, username, ... }:
 let
   cfg = config.modules.slurm;

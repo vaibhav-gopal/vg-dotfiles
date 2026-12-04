@@ -11,7 +11,6 @@
 #   toplevel that differs in nothing it can name fails too: find it with
 #   nix run nixpkgs#nix-diff -- <the two drvPaths it prints>.
 # Evaluates both systems (no build). Usage: bash nix/scripts/tests/clan-inert.test.sh
-# tend: vg-dotfiles/Clan
 set -uo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd -P)" # the repo root

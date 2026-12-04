@@ -5,7 +5,6 @@
 # first start (or ahead of it: `systemctl start llama-swap-fetch`). Phase 1 serves from NixOS-WSL
 # only: the GPU through /dev/dxg and the Windows driver's libraries. README.md is the manual;
 # docs/llm-serving.md the tuning.
-# tend: vg-dotfiles/Clan
 { ... }:
 {
   _class = "clan.service";

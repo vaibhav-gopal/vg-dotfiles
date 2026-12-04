@@ -4,7 +4,6 @@
 # the shape version 1 promises, so a change that renames or drops a field fails here until the version
 # is bumped (and this test with it). Reads the real flake; builds nothing.
 # Usage: bash nix/scripts/tests/exports.test.sh   (exit 1 on a failed check)
-# tend: vg-dotfiles/Composition
 set -uo pipefail
 
 # The flake as its real reader loads it: thalam evaluates `git+file://<repo>?rev=<commit>&dir=nix#estate`.

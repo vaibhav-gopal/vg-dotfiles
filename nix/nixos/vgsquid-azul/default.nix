@@ -1,5 +1,4 @@
 # vgsquid-azul (headless server): flips and overrides the system module options for this machine.
-# tend: vg-dotfiles/NixOS/vgsquid-azul
 { ... }:
 {
   # the machine's hardware config (the bootstrap copies it in); imported once it exists, so the host

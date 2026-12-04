@@ -1,6 +1,5 @@
 # `dot` for this user: the admin's or the standard one (nix/dot/package.nix), by profile; and, for
 # `dot tools`, the list of what the home layer installed for them.
-# tend: vg-dotfiles/Composition/dot
 { config, lib, pkgs, usrlib, ... }:
 let
   cfg = config.common.dot;

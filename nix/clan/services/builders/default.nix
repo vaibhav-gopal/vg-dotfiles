@@ -3,7 +3,6 @@
 # a `client` sends its builds to every builder in the instance, with each one's systems and features.
 # The SSH key is one pair per instance, shared by its machines and made by `clan vars generate`.
 # README.md is the manual.
-# tend: vg-dotfiles/Composition
 { ... }:
 let
   # the instance's client key, one generator shared by every machine in the instance: the clients

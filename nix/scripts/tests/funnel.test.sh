@@ -9,7 +9,6 @@
 # the node exits non-zero when it never comes up.
 # Evaluates two files of nix/clan with nixpkgs' lib; vgkraken needn't be in the clan. Builds nothing.
 # Usage: bash nix/scripts/tests/funnel.test.sh   (exit 1 on a failed check)
-# tend: vg-dotfiles/Clan/buildbot-nix
 set -uo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd -P)" # the repo root

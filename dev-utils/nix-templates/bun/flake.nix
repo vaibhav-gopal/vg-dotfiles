@@ -1,6 +1,5 @@
 # flake template for a TypeScript project on Bun: `bun test` as the flake check, the program as a package
 # that runs its sources with bun, plus its dev shell.
-# tend: vg-dotfiles/Dev utils/bun
 #
 # It starts with no dependencies, so the check runs offline in the sandbox. Once package.json has some,
 # commit bun.lock and build node_modules from it as a fixed-output derivation (bun2nix, or

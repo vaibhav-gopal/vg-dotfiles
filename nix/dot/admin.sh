@@ -2,7 +2,6 @@
 # The admin's `dot`: apply, inspect and maintain this machine from the vg-dotfiles checkout, and
 # bring up a new one (`dot bootstrap`). The machine is $DOT_HOST, .env's NIXCONFIG, else the hostname; its
 # archetype comes from the flake's configurations table. Help and output come from lib.sh.
-# tend: vg-dotfiles/Composition/dot
 
 # A fresh install has no flakes enabled: on for dot and everything it starts
 export NIX_CONFIG="${NIX_CONFIG:+$NIX_CONFIG

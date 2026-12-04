@@ -2,7 +2,6 @@
 # (what nixpkgs' hardware.tenstorrent installs, with a newer driver), plus the 1G hugepages the host
 # runtime (tt-metal / UMD) maps.
 # The driver's udev rule makes /dev/tenstorrent/* usable by every user, so no group is needed.
-# tend: vg-dotfiles/NixOS/Tenstorrent
 { config, lib, pkgs, usrlib, ... }:
 let
   cfg = config.modules.tenstorrent;

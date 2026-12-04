@@ -3,7 +3,6 @@
 # command), and the help topics (the machine's /etc/dot/help.json filtered by
 # profile, the user's ~/.config/dot/help.json, and each dot's built-in topics). Prepended to admin.sh
 # or standard.sh by nix/dot/package.nix, which sets DOT_PROFILE, DOT_SHARE and DOT_REPO_DEFAULT.
-# tend: vg-dotfiles/Composition/dot
 
 DOT_SYSTEM_HELP="${DOT_SYSTEM_HELP:-/etc/dot/help.json}"
 DOT_USER_HELP="${DOT_USER_HELP:-${XDG_CONFIG_HOME:-$HOME/.config}/dot/help.json}"

@@ -9,7 +9,6 @@
 # - none of vgwsl2's assertions fail; the control: the service's module alone, on a machine
 #   without NixOS-WSL, fails its NixOS-WSL-only assertion.
 # Evaluates vgwsl2 (no build). Usage: bash nix/scripts/tests/llama-swap.test.sh
-# tend: vg-dotfiles/Clan
 set -uo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd -P)" # the repo root

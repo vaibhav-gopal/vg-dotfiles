@@ -1,6 +1,5 @@
 # the wallpaper slideshow (common.wallpapers) on macOS: a launchd agent sets a new random image at
 # login and every `minutes` after; System Events applies it to every desktop, filling the screen.
-# tend: vg-dotfiles/Home/wallpapers
 { config, lib, ... }:
 let
   cfg = config.common.wallpapers;

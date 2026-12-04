@@ -3,7 +3,6 @@
 # (install it and adopt hand-installed casks, before the first build applies the Brewfile), and the
 # first darwin-rebuild (nix-darwin itself comes from its flake the first time). Idempotent.
 # Usage: nix/scripts/bootstrap/nix-darwin.sh [host] [--dry-run] [--with-homebrew]
-# tend: vg-dotfiles/Composition/Bootstrap
 set -euo pipefail
 # shellcheck source=nix/scripts/bootstrap/lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"

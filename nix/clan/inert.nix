@@ -7,7 +7,6 @@
 #   pool is this host's). No machine here runs ZFS, so it's taken back where ZFS is off, forced,
 #   whatever priority Clan sets it at; a ZFS machine keeps Clan's. A machine that wants a hostId
 #   for something else says so here.
-# tend: vg-dotfiles/Clan
 { config, lib, ... }:
 {
   clan.core.enableRecommendedDefaults = false;

@@ -1,7 +1,6 @@
 # The estate entries for what Clan's services turn on (nix/modules/estate.nix): this repo's modules
 # list their own services where they turn them on, but a Clan service is written for any clan and
 # knows nothing of `estate`, so each clan machine gets this glue instead.
-# tend: vg-dotfiles/Composition
 { config, lib, ... }:
 {
   estate.services =

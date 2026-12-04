@@ -6,7 +6,6 @@
 # tailnet for whoever opened the pull request). Groups add up from every module that sets them.
 # The build users (nixbld) cover every fixed-output download; substitution runs as root and flake
 # inputs as the user, so neither is affected. Tested in a VM: nix/nixos/tests/isolation.nix.
-# tend: vg-dotfiles/NixOS/Core
 { config, lib, usrlib, pkgs, ... }:
 let
   cfg = config.core.egress;
